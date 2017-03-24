@@ -1,0 +1,249 @@
+======== RHEL構築メモ ========
+●vmware-toolsについての注意
+vmware-toolsインストール後にyum updateを実行すると
+正常にvmware-toolsが機能しない(カーネルのバージョンが上がってしまうから・・・)
+対処方法は以下を実行する
+/usr/bin/vmware-config-tools.pl
+
+
+◆◆◆◆   LVM拡張手順   ◆◆◆◆
+
+parted
+(parted) mklabel gpt
+(parted) print
+モデル: VMware Virtual disk (scsi)
+ディスク /dev/sdb: 10.7GB
+セクタサイズ (論理/物理): 512B/512B
+パーティションテーブル: gpt
+
+番号  開始  終了  サイズ  タイプ  ファイルシステム  フラグ
+
+(parted) mkpart
+mkpart    mkpart
+(parted) mkpart primary
+ファイルシステムの種類?  [ext2]? ext4
+開始? 0
+終了? -0
+警告: The resulting partition is not properly aligned for best performance.
+無視(I)/Ignore/取消(C)/Cancel? i
+(parted)
+(parted) print
+モデル: VMware Virtual disk (scsi)
+ディスク /dev/sdb: 10.7GB
+セクタサイズ (論理/物理): 512B/512B
+パーティションテーブル: msdos
+
+番号  開始  終了    サイズ  タイプ   ファイルシステム  フラグ
+ 1    512B  10.7GB  10.7GB  primary
+
+(parted)
+
+★/dev/sdb1をボリュームグループ(vg_rhel6test)に追加する
+pvcreate /dev/sdb1
+  Physical volume "/dev/sdb1" successfully created
+
+vgextend vg_rhel6test /dev/sdb1
+  Volume group "vg_rhel6test" successfully extended
+
+
+vgdisplay -v vg_rhel6test
+
+★既存パーティションを拡張する場合
+・未割当の領域すべてをLVMに割り当てる
+　ここで指定するのは論理ボリュームのパスを指定
+lvextend -l +100%FREE /dev/vg_rhel6test/LogVol01
+  Size of logical volume vg_rhel6test/LogVol00 changed from 4.00 GiB (1024 extents) to 14.00 GiB (3583 extents).
+  Logical volume LogVol00 successfully resized
+  
+・以下のコマンドでファイルシステムを作成
+resize2fs /dev/vg_rhel6test/LogVol01
+
+★新規パーティションを作成する場合
+※lvcreate -L 10G -n /dev/mapper/rhel-vol01 rhel
+↓こっちが合ってる
+※lvcreate -n /dev/vg_devidendb02/LogVol02 -l 100%FREE vg_devidendb02
+
+mkfs.ext4 /dev/vg_devidendb02/LogVol02
+★ファイルシステム作成
+mkfs.ext4 /dev/vg_rhel6vcs1/LogVol02
+
+★RHEL7はコマンド変わってる(ファイルシステムがxfs・・・)
+xfs_growfs /dev/mapper/rhel-root
+
+LVM縮小(サイズは変更後のサイズを指定。減らすサイズじゃないよ！)
+lvreduce -L 4G /dev/vg_rhel6test/LogVol00
+
+★論理ボリュームを削除
+論理ボリューム名を確認
+lvdisplay
+削除対象のボリュームがマウントされていないことを確認する
+df -h
+論理ボリュームの非アクティブ化
+lvchange -an /dev/VolGroup/LogVol03
+論理ボリューム削除
+lvremove /dev/VolGroup/LogVol03
+
+■Swapサイズ変更
+1.関連付けられている論理ボリュームの swap 機能を無効にします。
+　　swapoff -v /dev/VolGroup00/LogVol01
+
+2.LVM2 論理ボリュームをサイズ変更して 2 GB 拡張します。
+　　lvresize /dev/VolGroup00/LogVol01 -L +2G　(2GB拡張)
+
+3.新しい swap 領域をフォーマットします。
+　　mkswap /dev/VolGroup00/LogVol01
+
+4.拡張した論理ボリュームを有効にします。
+　　swapon -v /dev/VolGroup00/LogVol01
+
+======================================================================================================
+●アパッチインストール
+======================================================================================================
+◆porgインストール
+tar xzvf porg-0.8.tar.gz 
+cd porg-0.8
+./configure --prefix=/usr/local --disable-grop
+make
+make install
+make logme
+
+
+◆Apacheインストール
+事前準備1(APR)
+wget http://ftp.jaist.ac.jp/pub/apache//apr/apr-1.5.2.tar.gz
+tar zxvf apr-1.5.2.tar.gz
+cd apr-1.5.2
+./configure --prefix=/opt/apr-1.5.2
+make
+porg -lD "make install"
+porg -a
+
+事前準備2(APR-Unit)
+wget http://ftp.jaist.ac.jp/pub/apache//apr/apr-util-1.5.4.tar.gz
+tar zxvf apr-util-1.5.4.tar.gz
+cd apr-util-1.5.4
+./configure --prefix=/opt/apr-util-1.5.4 --with-apr=/opt/apr-1.5.2
+make
+porg -lD "make install"
+porg -a
+
+事前準備3(PCRE)
+wget ftp://ftp.csx.cam.ac.uk/pub/software/programming/pcre/pcre-8.37.tar.gz
+tar zxvf pcre-8.37.tar.gz
+cd pcre-8.37
+./configure --prefix=/opt/pcre-8.37
+make
+porg -lD "make install"
+
+Apache インストール
+tar zxvf httpd-2.4.20.tar.gz
+cd httpd-2.4.20
+
+./configure --prefix=/opt/httpd-2.4.20 --with-apr=/opt/apr-1.5.2 --with-apr-util=/opt/apr-util-1.5.4 --with-pcre=/opt/pcre-8.37 --enable-so --enable-mods-shared=all --enable-proxy=shared --enable-proxy-ajp=shared --with-mpm=worker
+make
+
+■■■　configureオプション　■■■
+ --enable-so　Dynamic Shared Objectがモジュールをロードするために必要
+ --enable-mods-shared=all　DSOが使用可能なモジュール全て
+ --enable-proxy=shared　プロキシの有効化
+ --enable-proxy-ajp=shared　tomcatとの連携用
+ --with-mpm=worker　マルチスレッドとマルチプロセスのハイブリッド型に設定
+
+■■■　注意　■■■
+makeで以下のエラーが出た場合は以下を実施(aprへのパスがうまく通っていない。)
+libtool: link: cannot find the library `/opt/pcre-8.37/lib/libapr-1.la' or unhandled argument `/opt/pcre-8.37/lib/libapr-1.la'
+↓かをコピーすることで直接apacheにaprを持たせる。
+cp -rp apr-1.5.2 /var/tmp/httpd-2.4.20/srclib/apr
+cp -rp apr-util-1.5.4 /var/tmp/httpd-2.4.20/srclib/apr-util
+
+・「--with-included-apr」のはaprがApacheにインクルードしてるよってオプション
+./configure --with-included-apr --with-pcre=/opt/pcre-8.37 --enable-so --enable-mods-shared=all --enable-proxy=shared --enable-proxy-ajp=shared --with-mpm=worker
+make
+porg -lD "make install"
+porg -a
+
+■■■　注意　■■■
+RHEL7はwgetコマンドが標準でインストールされていないため以下のコマンドでインストールしておく
+yum install -y wget
+
+installでこけた場合は1度「make clean」して再度インストールしてみる。
+
+
+◆インストールが終わったら・・・
+確認してみよう！！
+・Apacheの起動
+sudo /usr/local/apache2/bin/apachectl start
+プロセスを確認
+ps aux |grep httpd
+
+ブラウザからも確認しよう・・・
+windowsサーバからは見れなかった・・・
+
+proxyの設定を変更すると見れる。
+なぜだろう？？？
+
+以下で停止
+sudo /usr/local/apache2/bin/apachectl stop
+プロセスを確認
+ps aux |grep httpd
+
+===============　以下は次回　===============
+自動起動設定
+ダウンロードしたApacheのソース内に起動スクリプトがあるのでそれを使用する。
+以下が起動スクリプト
+httpd-2.4.20/build/rpm/httpd.init
+
+起動スクリプトを/etc/init.dに配置する(既存で存在する場合はリネームするor削除or移動)
+cp /var/tmp/httpd-2.4.20/build/rpm/httpd.init /etc/rc.d/init.d/httpd
+
+
+●proxy設定(CentOSの場合)
+yumを使えるようにするためプロキシの設定を追加する。
+/etc/yum.confに以下を追記する
+
+proxy=http://<proxyサーバアドレス>:8080/
+
+プロキシの認証が必要な場合は以下も追加
+proxy_username=ユーザー名
+proxy_password=パスワード
+
+●DM-Multipath設定
+device-mapper-multipath-0.4.9-93.el6.x86_64.rpmをインストール
+mpathconfコマンドでmultipath.confを生成する。
+
+ディスクの再読み込み
+echo "- - -" > /sys/class/scsi_host/host1/scan
+echo "- - -" > /sys/class/scsi_host/host2/scan
+
+find_multipaths　有効
+user_friendly_names　有効(デフォルト)
+
+以下に
+/etc/multipath/wwids
+wwidを追記
+
+XtrmIOの推奨設定は以下
+/etc/multipath.confの設定
+device {
+	vendor XtremIO
+	product XtremApp
+	path_selector "queue-length 0" (FOR RHEL6以降の場合設定)
+	path_selector "round-robin 0" (FOR RHEL6より前の場合設定)
+	rr_min_io 1000 (FOR RHEより前6の場合設定)
+	rr_min_io_rq 1 (FOR RHEL6以降の場合設定)
+	path_grouping_policy multibus
+	path_checker tur
+	failback immediate
+}
+
+RHEL6 rawデバイスマッピング
+https://access.redhat.com/ja/solutions/1491953
+
+
+●tmpfsのサイズ変更
+/etc/fstabを変更
+変更前：
+tmpfs	/dev/shm	tmpfs	defaults	0 0
+変更後：
+tmpfs	/dev/shm	tmpfs	defaults,size=153600M	0 0
+
