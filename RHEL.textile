@@ -5,7 +5,32 @@ vmware-toolsインストール後にyum updateを実行すると
 対処方法は以下を実行する
 /usr/bin/vmware-config-tools.pl
 
+●RHEL7にGUI(日本語環境)をインストール
+以下をインストールする
+yum -y groupinstall "gnome-desktop"
+yum -y groupinstall x11
+yum -y install ibus-kkc vlgothic-*
 
+●RHEL7にeclipseをインストール
+バイナリを/usrに展開
+tar -zxvf /var/tmp/eclipse-java-neon-3-linux-gtk-x86_64.tar.gz -C /usr/
+リンクを作成
+ln -s /usr/eclipse/eclipse /usr/bin/eclipse
+vi /usr/share/applications/eclipse-4.6.3.desktop
+======== 以下を記載 ==============
+[Desktop Entry]
+Encoding=UTF-8
+Name=Eclipse 4.6.3
+Comment=Eclipse Luna
+Exec=/usr/bin/eclipse
+Icon=/usr/eclipse/icon.xpm
+Categories=Application;Development;Java;IDE
+Version=1.0
+Type=Application
+Terminal=0
+==================================
+
+●ディスクの操作
 ◆◆◆◆   LVM拡張手順   ◆◆◆◆
 
 parted
@@ -95,6 +120,37 @@ lvremove /dev/VolGroup/LogVol03
 
 4.拡張した論理ボリュームを有効にします。
 　　swapon -v /dev/VolGroup00/LogVol01
+
+◆◆◆◆   LVM新規作成手順   ◆◆◆◆
+1.デバイス確認とパーティションテーブル作成
+fdisk -l
+parted /dev/sde
+=============================
+mklabel gpt
+mkpart primary 0 -0
+set 1 lvm on
+print
+quit
+=============================
+
+2.物理ボリュームとして追加
+・pvcreate <デバイス名>
+pvcreate /dev/sde1
+pvscan
+
+3.新規ボリュームグループを作成
+・vgcreate <ボリュームグループ名> <デバイス名>
+vgcreate VolGroup01 /dev/sde1
+vgdisplay
+
+4.LVボリュームを作成
+・lvcreate -n <LVボリュームパス>  -l 100%FREE <ボリュームグループ名>
+lvcreate -n /dev/VolGroup01/LogVol00 -l 100%FREE VolGroup01
+
+5.ファイルシステムを作成
+・mkfs.ext4 <LVボリュームパス>
+mkfs.ext4 /dev/VolGroup01/LogVol00
+
 
 ======================================================================================================
 ●アパッチインストール
@@ -201,11 +257,24 @@ cp /var/tmp/httpd-2.4.20/build/rpm/httpd.init /etc/rc.d/init.d/httpd
 yumを使えるようにするためプロキシの設定を追加する。
 /etc/yum.confに以下を追記する
 
-proxy=http://<proxyサーバアドレス>:8080/
+proxy=http://<proxyIPアドレス>:8080/
 
 プロキシの認証が必要な場合は以下も追加
 proxy_username=ユーザー名
 proxy_password=パスワード
+
+
+●DHCP設定
+
+subnet 172.20.49.0 netmask 255.255.255.0 {
+	range                      172.20.49.236 172.20.49.236;　#開始IP 終了IPを記載
+	option subnet-mask         255.255.255.0;
+	option routers             172.20.49.200;　#GWIP
+	deny unknown-clients;
+}
+
+host HITOKAGE{ hardware ethernet 00:0c:29:03:81:85; }
+
 
 ●DM-Multipath設定
 device-mapper-multipath-0.4.9-93.el6.x86_64.rpmをインストール
@@ -246,4 +315,29 @@ https://access.redhat.com/ja/solutions/1491953
 tmpfs	/dev/shm	tmpfs	defaults	0 0
 変更後：
 tmpfs	/dev/shm	tmpfs	defaults,size=153600M	0 0
+
+●DM-multipathを使用時のLUN拡張対応
+1.確認したデバイスを再スキャン
+確認したsdデバイスすべてを再スキャンする
+echo 1 > /sys/block/<sdデバイス名>/device/rescan 
+例：
+echo 1 > /sys/block/sdo/device/rescan 
+echo 1 > /sys/block/sdt/device/rescan 
+echo 1 > /sys/block/sde/device/rescan 
+echo 1 > /sys/block/sdj/device/rescan 
+
+2.再度ディスクが拡張されたことを確認する
+fdisk -l
+3.マルチパス上で見えているサイズを確認する
+multipath -ll
+再スキャンしたsdデバイスのサイズとDM-multipath上でのデバイス名を確認する
+4.以下のコマンドで拡張対象のディスクを指定し再読み込み
+以下のコマンドでokと出れば完了
+multipathd -k'resize map <デバイス名>'
+例：
+multipathd -k'resize map mpathe'
+
+5.再度マルチパス上で見えているサイズを確認する
+multipath -ll
+
 
