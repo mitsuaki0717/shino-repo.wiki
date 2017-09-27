@@ -26,7 +26,7 @@ systemctl status libvirtd
 
 ●サブスクリプションの登録、削除
 登録
-subscription-manager register --username sysop02 --password linux02
+subscription-manager register --username <ユーザID> --password <パスワード>
 subscription-manager subscribe --auto
 
 削除
