@@ -1,0 +1,74 @@
+Oracleのコマンド
+●リソースの操作
+【ディスクグループの削除】
+$ srvctl remove diskgroup -diskgroup <リソース名>
+例
+# su - grid
+$ srvctl remove diskgroup -diskgroup DG_TOGO_DATA01
+
+●リソースの追加
+[oracle@STGTGENTDBN01 ~]$ srvctl add instance -db JUHAN -instance JUHAN1 -node stgilfsdbn01
+[oracle@STGTGENTDBN01 ~]$ srvctl add instance -db JUHAN -instance JUHAN2 -node stgilfsdbn02
+[oracle@STGTGENTDBN01 ~]$ srvctl start database -d JUHAN
+
+●リソースの停止
+crsctl stop res ora.APSDG_TOGO_DATA01.dg
+
+crsctl stop res togo
+srvctl remove database -d TOGO
+
+srvctl add database -d TOGO -oraclehome /opt/oracle/app/oracle/product/12.1.0/dbhome_1
+
+srvctl start database -d TOGO
+
+
+srvctl start database -d juhan
+srvctl stop database -d juhan
+
+クラスタウェア停止
+grid$ srvctl stop database -d juhan
+# /opt/oracle/app/12.1.0/grid/bin/crsctl stop crs
+
+https://vratest.back.internal/vcac
+
+
+●ディスクグループ名の変更
+ALTER DISKGROUP DG_KEN11DB_DATA DISMOUNT FORCE;
+renamedg dgname=DG_KEN11DB_DATA newdgname=DG_KEN12DB_DATA asm_diskstring='/dev/raw*'
+ALTER DISKGROUP DG_KEN12DB_DATA MOUNT;
+
+●トリガー確認
+SELECT trigger_name, status FROM user_triggers;
+
+●ログオントリガー削除
+shutdown immediate
+startup
+drop trigger LOGON_AUD_TRIGGER;
+shutdown immediate
+startup mount
+alter database open read only;
+
+●oracleのモードを確認
+select open_mode from v$database;
+
+select sid,status,program from v$session;
+
+srvctl remove database -d TOGO
+srvctl remove diskgroup -diskgroup DG_TOGO_DATA01
+
+srvctl remove database -d juhan
+srvctl remove diskgroup -diskgroup DG_JUHAN_DATA01
+
+
+srvctl add database -d JUHAN -oraclehome /opt/oracle/app/oracle/product/12.1.0/dbhome_1
+
+ora.DG_JUHAN_ARCH01.dg
+               ONLINE  ONLINE       stgilfsdbn01             STABLE
+               ONLINE  ONLINE       stgilfsdbn02             STABLE
+ora.DG_JUHAN_DATA01.dg
+               ONLINE  ONLINE       stgilfsdbn01             STABLE
+               ONLINE  ONLINE       stgilfsdbn02             STABLE
+
+・インスタンスが起動した日時を表示する
+SQL> select to_char(STARTUP_TIME,'yyyy/mm/dd hh24:mi:ss') LastBootUp
+  2  from v$instance;
