@@ -1,0 +1,671 @@
+==========================================
+●Dockerを入れてみる
+==========================================
+構築編
+・インストール
+<RHEL6.8>
+# rpm -ivh http://ftp.riken.jp/Linux/fedora/epel/6/x86_64/epel-release-6-8.noarch.rpm
+# sudo yum install docker-io -y --enablerepo=epel
+# service docker start
+
+ブリッジを作成する場合に必要？
+# yum install util-linux-ng
+
+<RHEL7.2>
+以下でリポジトリを追加
+# subscription-manager repos --enable=rhel-7-server-extras-rpms
+# subscription-manager repos --enable=rhel-7-server-optional-rpms
+
+# yum install docker docker-registry
+# yum install device-mapper-libs device-mapper-event-libs
+
+# systemctl start docker.service
+
+・ブリッジインタフェースを作成
+</etc/sysconfig/network-scripts/ifcfg-br0>
+下記を記載
+TYPE=Bridge
+DEVICE=br0
+ONBOOT=yes
+USERCTL=no
+BOOTPROTO=static
+NETMASK=255.255.255.0
+IPADDR=10.2.124.190
+
+</etc/sysconfig/network-scripts/ifcfg-eth0>
+下記を記載
+HWADDR=00:50:56:b8:0a:51
+TYPE=Ethernet
+NAME=eth0
+DEVICE=eth0
+ONBOOT=yes
+USERCTL=no
+BOOTPROTO=none
+BRIDGE=br0
+
+・既存ブリッジ(デフォルト)の削除
+# service docker stop
+# ip link set dev docker0 down
+# brctl delbr docker0
+
+・新規ブリッジ作成
+# brctl addbr bridge0
+# ip addr add 192.168.5.1/24 dev bridge0
+# ip link set dev bridge0 up
+# ip addr show
+
+・コンテナイメージの追加、削除
+<コンテナイメージの追加>
+以下のコマンドでrhelのコンテナイメージをダウンロードできる。
+# docker pull registry.access.redhat.com/rhel
+# docker pull registry.access.redhat.com/rhel6
+
+<コンテナイメージの削除>
+# docker rmi <REPOSITORY 又は IMAGE ID>
+
+<コンテナイメージ一覧を表示>
+# docker images
+REPOSITORY                         TAG                 IMAGE ID            CREATED             SIZE
+registry.access.redhat.com/rhel6   latest              16dce89b71c9        7 days ago          198.9 MB
+registry.access.redhat.com/rhel7   latest              ccd44b3a3dc0        12 days ago         192.7 MB
+
+・コンテナの基本操作
+<Dockerブリッジの作成>
+# docker network create -o "com.docker.network.bridge.enable_ip_masquerade"="true" -o "com.docker.network.bridge.name"="br0" --gateway 10.2.124.189 --subnet 10.2.124.0/24 --ip-range 10.2.124.192/30 test_nw
+
+<Dockerブリッジの削除>
+# docker network rm test_nw
+
+<コンテナとブリッジの接続>
+# docker network connect test_nw test1
+
+--ip
+IPアドレスを指定
+
+<コンテナとブリッジの接続>
+# docker network disconnect test_nw test1
+
+<コンテナ作成>
+# docker run -it rhel7:latest /bin/bash
+-itオプションでシェルを起動してログインする
+
+# docker run --privileged --name test4 --hostname test4 --network test_nw -d rhel7-ssh /sbin/init
+コンテナ作成時のオプション
+
+--privileged
+コンテナ内ではデフォルトではsystemctlやserviceコマンド等が使用できない
+そのためコンテナ作成時にこのオプションを付与してコンテナを作成する。
+
+--name <Value>
+Docker上でコンテナに付与するコンテナ名
+
+--hostname <Value>
+コンテナのホスト名
+
+--network <Value>
+接続するDockerブリッジを指定
+
+--detach(-d)
+バックグラウンドでコンテナを実行する
+
+--ip <Value>
+IPアドレスを指定
+
+--volume(-v) <Value>
+ホストとのディレクトリ共有
+書式は以下
+<dockerホストの共有ディレクトリ>:<コンテナ側のマウントポイント>:<オプション省略可>
+/host/directory:/container-directory:ro
+
+<コンテナ削除>
+# docker rm <コンテナID又はコンテナ名>
+
+<コンテナ一覧>
+# docker ps -a
+
+<コンテナ起動>
+# docker start <コンテナID又はコンテナ名>
+
+<コンテナ停止>
+# docker stop <コンテナID又はコンテナ名>
+
+<コンテナにログイン>
+# docker exec -it <コンテナID又はコンテナ名> /bin/bash
+
+
+<dockerイメージの保存>
+# docker commit <コンテナID又はコンテナ名>
+# docker commit test1 rhel7-ssh
+
+コンテナからネットワーク接続ができない場合はarpテーブルにゲートウェイ(その他必要なネクストホップ)の
+以下のコマンドでarpテーブルを確認
+arp -a
+MACアドレスを追加する。コマンドは以下
+arp -s <IPアドレス> <MACアドレス>
+
+==========================================
+●Mesos DC/OSでDockerを管理してみる
+==========================================
+●構築
+■共通設定
+・hostsにMaster、Agentの名前解決が出来るよう記載する
+・OSの言語設定をen_US.utf8に設定する
+localectl set-locale LANG=en_US.utf8
+cat /etc/locale.conf
+reboot
+printenv LANG
+echo 'export LANG=en_US.utf8' >> /root/.bash_profile
+
+・セキュリティの無効化
+systemctl stop firewalld
+systemctl disable firewalld
+systemctl status firewalld
+getenforce
+
+・IPフォワーディングを有効化
+vi /etc/sysctl.d/99-sysctl.conf
+以下を追記
+net.ipv4.conf.all.forwarding=1
+
+有効化
+sysctl --system
+
+
+■マスターノードの設定
+=====Dockerエンジンのインストール=====
+・リポジトリの登録
+vi /etc/yum.repos.d/docker.repo
+以下追記
+[docker]
+name=Docker Repository - Centos $releasever
+baseurl=http://yum.dockerproject.org/repo/main/centos/$releasever
+enabled=1
+gpgcheck=1
+gpgkey=http://yum.dockerproject.org/gpg
+
+vi /etc/yum.conf
+以下追記
+proxy=http://202.238.181.254:8080
+
+vi .bash_profile
+以下追記
+export http_proxy=http://202.238.181.254:8080
+export https_proxy=http://202.238.181.254:8080
+export no_proxy=localhost,MESOS-DCM01
+
+source /root/.bash_profile
+
+・dockerエンジンインストール
+yum install -y docker-engine-1.13.1 docker-engine-selinux-1.13.1
+
+・Mesos DC/OSに必要なパッケージのインストール
+yum install -y epel-release
+yum install -y tar xz unzip curl ipset ntp nfs-utils
+systemctl start ntpd
+systemctl enable ntpd
+systemctl stop chronyd
+systemctl disable chronyd
+yum install -y python-pip
+pip install --upgrade pip
+pip install virtualenv
+
+groupadd nogroup
+
+・Dockerサービスの設定
+cd /etc/systemd/system
+cp /usr/lib/systemd/system/docker.service .
+vi ./docker.service
+以下編集
+EnvironmentFile=-/etc/sysconfig/docker                     ←追記
+EnvironmentFile=-/etc/sysconfig/docker-storage                     ←追記
+EnvironmentFile=-/etc/sysconfig/docker-network                     ←追記
+ExecStart=/usr/bin/dockerd \
+$OPTIONS \                     ←追記
+$DOCKER_STORAGE_OPTIONS \                     ←追記
+$DOCKER_NETWORK_OPTIONS \                     ←追記
+$ADD_REGISTRY \                     ←追記
+$BLOCK_REGISTRY \                     ←追記
+$INSECURE_REGISTRY                     ←追記
+ExecReload=/bin/kill -s HUP $MAINPID
+
+systemctl daemon-reload
+
+・Docker-networkの設定
+vi /etc/sysconfig/docker-network
+以下を追記
+http_proxy=http://202.238.181.254:8080
+https_proxy=http://202.238.181.254:8080
+no_proxy=localhost,MESOS-DCM01,/var/run/docker.sock
+
+・Docker-storageの設定
+vi /etc/sysconfig/docker-storage
+以下追記
+DOCKER_STORAGE_OPTIONS="--storage-driver=overlay"
+
+・Dockerの設定
+vi /etc/sysconfig/docker
+以下追記
+OPTIONS=''
+DOCKER_CERT_PATH=/etc/docker
+
+・Dockerエンジンの起動
+systemctl start docker.service
+systemctl status docker.service
+systemctl enable docker.service
+
+起動確認
+ps -ef |grep dockerd |grep -v grep
+root      1753     1  2 12:37 ?        00:00:00 /usr/bin/dockerd --storage-driver=overlay
+
+dockerエンジンの動作確認
+docker search sentos:6.8
+docker pull sentos:6.8
+docker run --rm -it centos:6.8 cat /etc/redhat-release
+
+・マスターノードのブートストラップ構築
+mkdir /opt/dcos-setup
+cd /opt/dcos-setup/
+export http_proxy=http://202.238.181.254:8080
+export https_proxy=http://202.238.181.254:8080
+export no_proxy=localhost,MESOS-DCM01
+curl -O https://downloads.dcos.io/dcos/stable/dcos_generate_config.sh
+
+・ip-datectスクリプトの作成
+cd /opt/dcos-setup/
+mkdir -p genconf
+vi ./genconf/ip-detect
+以下追記
+#!/usr/bin/env bash
+set -o nounset -o errexit
+export PATH=/usr/sbin:/usr/bin:$PATH
+echo $(ip addr show eth0 |grep -Eo '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | head -1)
+
+chmod +x ./genconf/ip-detect
+ls -lF ./genconf/ip-detect
+./genconf/ip-detect
+
+・マスターノード用YAMLファイル作成
+vi genconf/config.yaml
+
+---
+bootstrap_url: http://MESOS-DCM01:8081
+cluster_name: mesos-dcos
+exhibitor_storage_backend: static
+master_discovery: static
+master_list:
+- 10.2.124.180
+resolvers:
+- 10.2.124.190
+- 8.8.8.8
+use_proxy: 'true'
+http_proxy: http://202.238.181.254:8080
+https_proxy: http://202.238.181.254:8080
+no_proxy:
+- '.mesos.test.com'
+
+・dcos_generate_config.shの実行
+bash ./dcos_generate_config.sh
+
+・NGINXコンテナの起動
+docker pull nginx:alpine
+docker run -d --restart=unless-stopped -p 8081:80 -v /opt/dcos-setup/genconf/serve:/usr/share/nginx/html:ro --name=dcos-bootstrap-nginx nginx:alpine
+
+・インストールスクリプトの入手
+mkdir -p /tmp/dcos
+cd /tmp/dcos
+printenv http_proxy
+printenv https_proxy
+printenv no_proxy
+curl -O http://MESOS-DCM01:8081/dcos_install.sh
+
+file ./dcos_install.sh
+
+bash ./dcos_install.sh master
+
+systemctl status dcos-mesos-master.service |grep Active
+
+・MesosthereDC/OS管理コマンドをインストール
+mkdir -p ~/bin
+cd ~/bin
+printenv http_proxy
+printenv https_proxy
+printenv no_proxy
+curl -O https://downloads.dcos.io/binaries/cli/linux/x86-64/dcos-1.9/dcos
+file dcos
+chmod +x ~/bin/dcos
+ls -lF dcos
+
+■エージェントノードの設定
+=====Dockerエンジンのインストール=====
+・リポジトリの追加
+scp MESOS-DCM01:/etc/yum.repos.d/docker.repo /etc/yum.repos.d/
+cat /etc/yum.repos.d/docker.repo
+scp MESOS-DCM01:/etc/yum.conf /etc/
+cat /etc/yum.conf |grep proxy
+vi /root/.bash_profile
+以下を追記
+export http_proxy=http://202.238.181.254:8080
+export https_proxy=http://202.238.181.254:8080
+export no_proxy=localhost,MESOS-DCM01
+
+source /root/.bash_profile
+
+・dockerエンジンインストール
+yum install -y docker-engine-1.13.1 docker-engine-selinux-1.13.1
+
+yum install -y tar xz unzip curl ipset ntp nfs-utils
+systemctl start ntpd
+systemctl enable ntpd
+systemctl stop chronyd
+systemctl disable chronyd
+
+groupadd nogroup
+
+・dockerサービスの作成
+scp MESOS-DCM01:/etc/systemd/system/docker.service /etc/systemd/system/
+
+systemctl daemon-reload
+
+・Docker設定ファイルのコピー
+scp MESOS-DCM01:/etc/sysconfig/docker-network /etc/sysconfig/
+cat /etc/sysconfig/docker-network
+
+scp MESOS-DCM01:/etc/sysconfig/docker-storage /etc/sysconfig/
+cat /etc/sysconfig/docker-storage
+
+scp MESOS-DCM01:/etc/sysconfig/docker /etc/sysconfig/
+cat /etc/sysconfig/docker
+
+・docker起動設定
+
+systemctl start docker
+systemctl status docker
+systemctl enable docker
+
+ps -ef |grep dockerd |grep -v grep
+
+dockerエンジンの動作確認
+docker search sentos:6.8
+docker pull sentos:6.8
+docker run --rm -it centos:6.8 cat /etc/redhat-release
+
+・インストールスクリプトの入手
+mkdir -p /tmp/dcos
+cd /tmp/dcos
+printenv http_proxy
+printenv https_proxy
+printenv no_proxy
+
+curl -O http://MESOS-DCM01:8081/dcos_install.sh
+
+file ./dcos_install.sh
+
+bash ./dcos_install.sh slave
+
+■ポート番号設定
+・エージェントノードサービス停止
+systemctl kill -s SIGUSR1 dcos-mesos-slave
+systemctl stop dcos-mesos-slave
+rm -rf /var/lib/mesos/slave/meta/slaves/latest
+
+・ポート番号の設定変更
+cp /var/lib/dcos/mesos-resources /var/lib/dcos/mesos-resources.org
+cat /var/lib/dcos/mesos-resources.org
+
+vi /var/lib/dcos/mesos-resources
+「{"begin": 1025, "end": 2180}」の前に以下を追記する
+{"begin": 80, "end": 80}, {"begin": 443, "end": 443},
+
+・OS再起動
+reboot
+
+エージェントノードのサービス起動確認
+systemctl status dcos-mesos-slave.service |grep -i Active
+
+==========================================
+●Apache MesosでDockerを管理してみる
+==========================================
+●構築
+■共通設定
+・hostsにMaster、Agentの名前解決が出来るよう記載する
+・OSの言語設定をen_US.utf8に設定する
+localectl set-locale LANG=en_US.utf8
+cat /etc/locale.conf
+reboot
+printenv LANG
+echo 'export LANG=en_US.utf8' >> /root/.bash_profile
+
+・セキュリティの無効化
+systemctl stop firewalld
+systemctl disable firewalld
+systemctl status firewalld
+getenforce
+
+・リポジトリの登録
+yum install -y http://repos.mesosphere.io/el/7/noarch/RPMS/mesosphere-el-repo-7-3.noarch.rpm
+
+・GUIをインストール
+必須ではないっぽいけど入れました。
+
+※yumで以下のエラーが出た場合
+error: Failed to initialize NSS library
+以下のURLに対策出てる
+https://access.redhat.com/ja/solutions/3139361
+
+以下の足りないRPMをインストール
+libevent-2.0.21-4.el7.x86_64.rpm
+libevent-devel-2.0.21-4.el7.x86_64.rpm
+それぞれweb上からダウンロードしてくること
+
+■Masterの設定
+リポジトリをインストール
+※yumが使えない場合はrpmでインストールする
+yum install -y epel-release
+epel-release-7-10.noarch.rpm
+
+以下の足りないRPMをインストール
+libevent-2.0.21-4.el7.x86_64.rpm
+libevent-devel-2.0.21-4.el7.x86_64.rpm
+それぞれweb上からダウンロードしてくること
+
+・zookeeper mesos jqインストール
+yum install -y mesosphere-zookeeper mesos jq
+
+・クォーラムの設定
+マスターノードの台数÷2以上に設定する
+今回は1台なので1
+echo 1 > /etc/mesos-master/quorum
+cat /etc/mesos-master/quorum
+
+・Zookeeperの設定
+vi /etc/zookeeper/conf/zoo.cfg
+以下を追記
+server.1=<マスターノード名>:2888:3888
+※複数台マスターがある場合は全台分記載する
+server.1=<マスターノード名>:2888:3888
+server.2=<マスターノード名>:2888:3888
+　　　　　・
+　　　　　・
+　　　　　・
+
+echo 1 > /var/lib/zookeeper/myid
+※マスターノードが複数ある場合はそれぞれ別のIDを設定する
+
+cd /etc/mesos
+cp zk zk.org
+vi zk
+以下を記載
+zk://MESOS-MASTER01:2181/mesos
+※マスターノードが複数ある場合の記載例
+zk://<マスターノード1>:2181,<マスターノード2>:2181,<マスターノード3>:2181/mesos
+
+・Mesosクラスター名の設定
+vi /etc/default/mesos
+以下を追記
+CLUSTER=mesos-cluster01
+
+・サービスの起動
+systemctl disable mesos-slave
+systemctl stop mesos-slave
+systemctl status mesos-slave
+systemctl start zookeeper
+systemctl status zookeeper
+systemctl enable zookeeper
+systemctl start mesos-master
+systemctl status mesos-master
+systemctl enable mesos-master
+
+■Agentの設定
+・Mesosのインストール
+yum install -y mesos
+
+・Dockerのインストール
+subscription-manager repos --enable=rhel-7-server-extras-rpms
+subscription-manager repos --enable=rhel-7-server-optional-rpms
+yum install docker
+
+・dockerサービスの設定
+cd /etc/systemd/system/
+cp /usr/lib/systemd/system/docker.service .
+vi docker.service
+
+以下の個所を編集
+ExecStart=/usr/bin/dockerd-current \
+↓
+ExecStart=/usr/bin/dockerd \
+
+LimitNOFILE=1048576
+LimitNPROC=1048576
+↓
+LimitNOFILE=infinity
+LimitNPROC=infinity
+
+追記
+Delegate=yes
+
+vi /etc/sysconfig/docker-network
+以下を追記
+http_proxy=http://202.238.181.254:8080
+https_proxy=http://202.238.181.254:8080
+no_proxy=localhost,MESOS-MASTER01,MESOS-AGENT01,MESOS-AGENT02,/var/run/docker.sock
+
+vi /etc/sysconfig/docker
+以下の指定を削除(何も指定しない)
+OPTIONS=''
+
+systemctl start docker
+systemctl enable docker
+systemctl status docker
+
+・Zookeeperの設定
+vi /etc/mesos/zk
+以下を記載
+zk://MESOS-MASTER01:2181/mesos
+
+vi /etc/mesos-slave/containerizers
+docker,mesos
+vi /etc/mesos-slave/executor_registration_timeout
+10mins
+
+・mesosサービスを起動
+systemctl stop mesos-master
+systemctl disable mesos-master
+systemctl status mesos-master
+systemctl start mesos-slave
+systemctl enable mesos-slave
+systemctl status mesos-slave
+
+http://mesos-master01:5050
+
+■Marathonの導入
+・Marathonのインストール
+mesos-Masterで実施
+yum install -y marathon
+
+systemctl start marathon
+systemctl enable marathon
+systemctl status marathon
+
+http://mesos-master01:8080
+
+■Chronosの導入
+mesos-Masterで実施
+・Chronosのインストール
+yum install -y chronos
+
+systemctl start chronos
+systemctl enable chronos
+systemctl status chronos
+
+http://mesos-master01:4400
+
+■Apache Auroraの導入
+※MasterへAuroraスケジューラの導入
+・Auroraのインストール
+yum install http://apache.bintray.com/aurora/centos-7/aurora-scheduler-0.17.0-1.el7.centos.aurora.x86_64.rpm
+yum install http://apache.bintray.com/aurora/centos-7/aurora-tools-0.17.0-1.el7.centos.aurora.x86_64.rpm
+
+・クラスタ設定
+vi /etc/sysconfig/aurora-scheduler
+※以下の項目にクラスタ名を設定
+-cluster_name='aur-cluster'
+
+vi /etc/aurora/clusters.json
+※以下の項目にクラスタ名を設定
+"name": "aur-cluster",
+
+・データベースを設定
+sudo -u aurora mkdir -p /var/lib/aurora/scheduler/db
+ls -ld /var/lib/aurora/scheduler/db
+sudo -u aurora mesos-log initialize --path=/var/lib/aurora/scheduler/db
+
+・aurora-schedulerの起動
+systemctl start aurora-scheduler
+systemctl enable aurora-scheduler
+systemctl status aurora-scheduler
+
+※AgentへAuroraエグゼキューターの導入
+・
+yum install http://apache.bintray.com/aurora/centos-7/aurora-executor-0.17.0-1.el7.centos.aurora.x86_64.rpm
+
+ps -eocmd | grep "mesos-slave" | grep -v grep | tr ' ' '\n' |grep "\--work_dir"
+以下が表示されること
+--work_dir=/var/lib/mesos
+
+・Auroraエグゼキューターの設定
+vi /etc/sysconfig/thermos
+
+  --port=1338
+  --mesos-root=/var/lib/mesos     ←この行を追記
+  --log_to_disk=NONE
+
+・Auroraエグゼキューターの起動
+systemctl start thermos
+systemctl enable thermos
+systemctl status thermos
+
+http://mesos-master01:8081
+
+==========================================
+●kubernetesでDockerをクラスタ化してみる
+==========================================
+以下のレポジトリを追加
+vi /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://packages.cloud.google.com/yum/repos/kubernetes-el7-x86_64
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
+        https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
+
+
+# yum --enablerepo=kubernetes install kubeadm
+# yum install docker
+# systemctl start docker
+# systemctl enable docker
+# echo '1' > /proc/sys/net/bridge/bridge-nf-call-iptables
+# kubeadm init
+
+kubeadm join --token 3e8b13.f1039f4f1515b208 10.2.124.190:6443
