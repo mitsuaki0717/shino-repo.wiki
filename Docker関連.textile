@@ -649,6 +649,10 @@ http://mesos-master01:8081
 ==========================================
 ●kubernetesでDockerをクラスタ化してみる
 ==========================================
+事前準備
+hostsにクラスタに組み込むサーバの情報を記載
+SELinux・Firewallは無効化しておく
+
 以下のレポジトリを追加
 vi /etc/yum.repos.d/kubernetes.repo
 [kubernetes]
@@ -660,12 +664,205 @@ repo_gpgcheck=1
 gpgkey=https://packages.cloud.google.com/yum/doc/yum-key.gpg
         https://packages.cloud.google.com/yum/doc/rpm-package-key.gpg
 
+# subscription-manager repos --enable=rhel-7-server-extras-rpms
+# subscription-manager repos --enable=rhel-7-server-optional-rpms
 
-# yum --enablerepo=kubernetes install kubeadm
-# yum install docker
-# systemctl start docker
-# systemctl enable docker
-# echo '1' > /proc/sys/net/bridge/bridge-nf-call-iptables
+●マスターノードの設定
+# yum install -y docker kubelet kubeadm kubernetes-cni
+
+# systemctl enable docker && systemctl start docker
+# systemctl enable kubelet && systemctl start kubelet
 # kubeadm init
 
-kubeadm join --token 3e8b13.f1039f4f1515b208 10.2.124.190:6443
+以下コマンド実行結果
+================================================================================
+Your Kubernetes master has initialized successfully!
+
+To start using your cluster, you need to run (as a regular user):
+
+  mkdir -p $HOME/.kube
+  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+You should now deploy a pod network to the cluster.
+Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
+  http://kubernetes.io/docs/admin/addons/
+
+You can now join any number of machines by running the following on each node
+as root:
+
+  kubeadm join --token 4e8f3c.ac9b82f9bdc88842 10.2.124.184:6443
+
+================================================================================
+
+※以下のコマンド実行時エラーが出た場合の対応について
+# kubeadm init
+以下エラーの内容
+[preflight] Some fatal errors occurred:
+        /proc/sys/net/bridge/bridge-nf-call-iptables contents are not s                             et to 1
+
+上記のエラーが出たら以下のコマンドを実行
+# cat /proc/sys/net/bridge/bridge-nf-call-iptables
+設定値が「0」だった場合は以下で「1」に設定する
+# echo 1 > /proc/sys/net/bridge/bridge-nf-call-iptables
+
+初期化が成功したらコマンド実行結果に倣ってコマンドを実行
+# mkdir -p $HOME/.kube
+# sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+# sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+# vi /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+以下の行をコメントアウト
+Environment="KUBELET_NETWORK_ARGS=--network-plugin=cni --cni-conf-dir=/etc/cni/net.d --cni-bin-dir=/opt/cni/bin"
+
+# wget http://docs.projectcalico.org/v2.3/getting-started/kubernetes/installation/hosted/kubeadm/1.6/calico.yaml
+# ls calico.yaml
+# kubectl apply -f calico.yaml
+# systemctl daemon-reload
+# systemctl restart kubelet
+
+●ノードの設定
+# yum install -y docker kubelet kubeadm kubernetes-cni
+# systemctl enable docker && systemctl start docker
+# systemctl enable kubelet && systemctl start kubelet
+# vi /etc/systemd/system/kubelet.service.d/10-kubeadm.conf
+以下の行をコメントアウト
+Environment="KUBELET_NETWORK_ARGS=--network-plugin=cni --cni-conf-dir=/etc/cni/net.d --cni-bin-dir=/opt/cni/bin"
+
+# kubeadm join --token 4e8f3c.ac9b82f9bdc88842 10.2.124.184:6443
+上記コマンド実行時、以下エラーが出た場合
+[preflight] Some fatal errors occurred:
+        /proc/sys/net/bridge/bridge-nf-call-iptables contents are not s                             et to 1
+
+上記のエラーが出たら以下のコマンドを実行
+# cat /proc/sys/net/bridge/bridge-nf-call-iptables
+設定値が「0」だった場合は以下で「1」に設定する
+# echo 1 > /proc/sys/net/bridge/bridge-nf-call-iptables
+
+ここまででインストール完了
+
+●インストール後の確認
+・kubectlコマンドの補完機能の有効化
+# yum -y install bash-completion
+# source <(kubectl completion bash)
+
+・kubernetesバージョンの確認
+# kubectl version
+Client Version: version.Info{Major:"1", Minor:"7", GitVersion:"v1.7.5", GitCommit:"17d7182a7ccbb167074be7a87f0a68bd00d58d97", GitTreeState:"clean", BuildDate:"2017-08-31T09:14:02Z", GoVersion:"go1.8.3", Compiler:"gc", Platform:"linux/amd64"}
+Server Version: version.Info{Major:"1", Minor:"7", GitVersion:"v1.7.6", GitCommit:"4bc5e7f9a6c25dc4c03d4d656f2cefd21540e28c", GitTreeState:"clean", BuildDate:"2017-09-14T06:36:08Z", GoVersion:"go1.8.3", Compiler:"gc", Platform:"linux/amd64"}
+
+・ノードの確認
+# kubectl get node -o wide
+NAME            STATUS    AGE       VERSION   EXTERNAL-IP   OS-IMAGE                   KERNEL-VERSION
+kube-master01   Ready     24m       v1.7.5    <none>        Red Hat Enterprise Linux   3.10.0-327.36.3.el7.x86_64
+kube-node01     Ready     2m        v1.7.5    <none>        Red Hat Enterprise Linux   3.10.0-327.36.3.el7.x86_64
+
+・Podの確認
+# kubectl get pod --all-namespaces -o wide
+NAMESPACE     NAME                                        READY     STATUS    RESTARTS   AGE       IP             NODE
+kube-system   calico-etcd-4db6w                           1/1       Running   0          10m       10.2.124.184   kube-master01
+kube-system   calico-node-30qj9                           2/2       Running   0          2m        10.2.124.185   kube-node01
+kube-system   calico-node-t4k4z                           2/2       Running   0          10m       10.2.124.184   kube-master01
+kube-system   calico-policy-controller-1727037546-dlr7h   1/1       Running   0          10m       10.2.124.184   kube-master01
+kube-system   etcd-kube-master01                          1/1       Running   0          23m       10.2.124.184   kube-master01
+kube-system   kube-apiserver-kube-master01                1/1       Running   0          23m       10.2.124.184   kube-master01
+kube-system   kube-controller-manager-kube-master01       1/1       Running   0          23m       10.2.124.184   kube-master01
+kube-system   kube-dns-2425271678-k5tdh                   3/3       Running   0          24m       172.17.0.2     kube-master01
+kube-system   kube-proxy-52tjg                            1/1       Running   0          24m       10.2.124.184   kube-master01
+kube-system   kube-proxy-n0jpp                            1/1       Running   0          2m        10.2.124.185   kube-node01
+kube-system   kube-scheduler-kube-master01                1/1       Running   0          23m       10.2.124.184   kube-master01
+
+・サービスの確認
+# kubectl get svc --all-namespaces
+NAMESPACE     NAME          CLUSTER-IP      EXTERNAL-IP   PORT(S)         AGE
+default       kubernetes    10.96.0.1       <none>        443/TCP         25m
+kube-system   calico-etcd   10.96.232.136   <none>        6666/TCP        11m
+kube-system   kube-dns      10.96.0.10      <none>        53/UDP,53/TCP   24m
+
+以下サービスに対しアドレスが正しく引けているかを確認
+# dig @10.96.0.10 kubernetes.default.svc.cluster.local +short
+10.96.0.1
+# dig @10.96.0.10 calico-etcd.kube-system.svc.cluster.local +short
+10.96.232.136
+# dig @10.96.0.10 kube-dns.kube-system.svc.cluster.local +short
+10.96.0.10
+
+・ポートの確認
+# lsof -i:6443 -P
+COMMAND    PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+kube-apis 3618 root   51u  IPv4  75410      0t0  TCP *:6443 (LISTEN)
+kube-apis 3618 root   52u  IPv4  75440      0t0  TCP kube-master01:6443->kube-master01:47182 (ESTABLISHED)
+kube-apis 3618 root   53u  IPv4  77299      0t0  TCP kube-master01:6443->kube-master01:47238 (ESTABLISHED)
+kube-apis 3618 root   54u  IPv4  75414      0t0  TCP localhost:39234->localhost:6443 (ESTABLISHED)
+kube-apis 3618 root   55u  IPv4 127508      0t0  TCP kube-master01:6443->kube-master01:36740 (ESTABLISHED)
+kube-apis 3618 root   56u  IPv4  75925      0t0  TCP kube-master01:6443->kube-master01:47194 (ESTABLISHED)
+kube-apis 3618 root   59u  IPv4  75973      0t0  TCP kube-master01:6443->kube-master01:47206 (ESTABLISHED)
+kube-apis 3618 root   60u  IPv4 128154      0t0  TCP kube-master01:6443->kube-master01:36744 (ESTABLISHED)
+kube-apis 3618 root   61u  IPv4  88673      0t0  TCP kube-master01:6443->kube-master01:47974 (ESTABLISHED)
+kube-apis 3618 root   62u  IPv4 127626      0t0  TCP kube-master01:6443->kube-master01:36742 (ESTABLISHED)
+kube-apis 3618 root   63u  IPv4  97479      0t0  TCP kube-master01:6443->172.17.0.2:43510 (ESTABLISHED)
+kube-apis 3618 root   64u  IPv4  75898      0t0  TCP localhost:6443->localhost:39234 (ESTABLISHED)
+kube-apis 3618 root   65u  IPv4 110892      0t0  TCP kube-master01:6443->kube-node01:41672 (ESTABLISHED)
+kube-apis 3618 root   66u  IPv4 110670      0t0  TCP kube-master01:6443->kube-node01:41628 (ESTABLISHED)
+kube-sche 3772 root    3u  IPv4  75909      0t0  TCP kube-master01:47182->kube-master01:6443 (ESTABLISHED)
+kube-cont 3920 root    3u  IPv4  75452      0t0  TCP kube-master01:47194->kube-master01:6443 (ESTABLISHED)
+kube-cont 3920 root    7u  IPv4  75471      0t0  TCP kube-master01:47206->kube-master01:6443 (ESTABLISHED)
+kube-prox 4413 root    4u  IPv4  76686      0t0  TCP kube-master01:47238->kube-master01:6443 (ESTABLISHED)
+kubelet   5844 root   14u  IPv4  89398      0t0  TCP kube-master01:47974->kube-master01:6443 (ESTABLISHED)
+
+# lsof -i:6666 -P
+COMMAND    PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+etcd      5671 root    5u  IPv4  87821      0t0  TCP *:6666 (LISTEN)
+etcd      5671 root    8u  IPv4  92348      0t0  TCP kube-master01:6666->kube-master01:59790 (ESTABLISHED)
+etcd      5671 root    9u  IPv4  92349      0t0  TCP kube-master01:6666->kube-master01:59792 (ESTABLISHED)
+etcd      5671 root   10u  IPv4  92350      0t0  TCP kube-master01:6666->kube-master01:59794 (ESTABLISHED)
+etcd      5671 root   11u  IPv4  92351      0t0  TCP kube-master01:6666->kube-master01:59796 (ESTABLISHED)
+etcd      5671 root   12u  IPv4  92352      0t0  TCP kube-master01:6666->kube-master01:59798 (ESTABLISHED)
+etcd      5671 root   13u  IPv4  92353      0t0  TCP kube-master01:6666->kube-master01:59800 (ESTABLISHED)
+etcd      5671 root   14u  IPv4  92354      0t0  TCP kube-master01:6666->kube-master01:59802 (ESTABLISHED)
+etcd      5671 root   15u  IPv4  92355      0t0  TCP kube-master01:6666->kube-master01:59804 (ESTABLISHED)
+etcd      5671 root   16u  IPv4  92356      0t0  TCP kube-master01:6666->kube-master01:59806 (ESTABLISHED)
+etcd      5671 root   17u  IPv4  92357      0t0  TCP kube-master01:6666->kube-master01:59808 (ESTABLISHED)
+etcd      5671 root   18u  IPv4  92358      0t0  TCP kube-master01:6666->kube-master01:59810 (ESTABLISHED)
+etcd      5671 root   19u  IPv4  92360      0t0  TCP kube-master01:6666->kube-master01:59812 (ESTABLISHED)
+etcd      5671 root   20u  IPv4  92122      0t0  TCP kube-master01:6666->kube-master01:59814 (ESTABLISHED)
+etcd      5671 root   21u  IPv4  92123      0t0  TCP kube-master01:6666->kube-master01:59816 (ESTABLISHED)
+etcd      5671 root   22u  IPv4  95236      0t0  TCP kube-master01:6666->kube-master01:59886 (ESTABLISHED)
+etcd      5671 root   23u  IPv4  94515      0t0  TCP kube-master01:6666->kube-master01:59896 (ESTABLISHED)
+etcd      5671 root   24u  IPv4  95249      0t0  TCP kube-master01:6666->kube-master01:59902 (ESTABLISHED)
+etcd      5671 root   25u  IPv4 111301      0t0  TCP kube-master01:6666->kube-node01:54928 (ESTABLISHED)
+etcd      5671 root   26u  IPv4 111302      0t0  TCP kube-master01:6666->kube-node01:54930 (ESTABLISHED)
+etcd      5671 root   27u  IPv4 111304      0t0  TCP kube-master01:6666->kube-node01:54932 (ESTABLISHED)
+etcd      5671 root   28u  IPv4 111305      0t0  TCP kube-master01:6666->kube-node01:54934 (ESTABLISHED)
+etcd      5671 root   29u  IPv4 111307      0t0  TCP kube-master01:6666->kube-node01:54936 (ESTABLISHED)
+etcd      5671 root   30u  IPv4 111309      0t0  TCP kube-master01:6666->kube-node01:54938 (ESTABLISHED)
+etcd      5671 root   31u  IPv4 111311      0t0  TCP kube-master01:6666->kube-node01:54940 (ESTABLISHED)
+etcd      5671 root   32u  IPv4 111313      0t0  TCP kube-master01:6666->kube-node01:54942 (ESTABLISHED)
+etcd      5671 root   33u  IPv4 111315      0t0  TCP kube-master01:6666->kube-node01:54944 (ESTABLISHED)
+etcd      5671 root   34u  IPv4 111317      0t0  TCP kube-master01:6666->kube-node01:54946 (ESTABLISHED)
+etcd      5671 root   35u  IPv4 111319      0t0  TCP kube-master01:6666->kube-node01:54948 (ESTABLISHED)
+etcd      5671 root   36u  IPv4 111321      0t0  TCP kube-master01:6666->kube-node01:54950 (ESTABLISHED)
+etcd      5671 root   37u  IPv4 112318      0t0  TCP kube-master01:6666->kube-node01:54952 (ESTABLISHED)
+etcd      5671 root   38u  IPv4 112320      0t0  TCP kube-master01:6666->kube-node01:54954 (ESTABLISHED)
+confd     6494 root    3u  IPv4  92337      0t0  TCP kube-master01:59790->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root    5u  IPv4  92338      0t0  TCP kube-master01:59792->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root    6u  IPv4  92339      0t0  TCP kube-master01:59794->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root    7u  IPv4  92340      0t0  TCP kube-master01:59796->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root    8u  IPv4  92341      0t0  TCP kube-master01:59798->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root    9u  IPv4  92342      0t0  TCP kube-master01:59800->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root   10u  IPv4  92343      0t0  TCP kube-master01:59802->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root   11u  IPv4  92344      0t0  TCP kube-master01:59804->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root   12u  IPv4  92345      0t0  TCP kube-master01:59806->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root   13u  IPv4  92346      0t0  TCP kube-master01:59808->10.96.232.136:6666 (ESTABLISHED)
+confd     6494 root   14u  IPv4  92347      0t0  TCP kube-master01:59810->10.96.232.136:6666 (ESTABLISHED)
+calico-fe 6496 root    3u  IPv4  92100      0t0  TCP kube-master01:59812->10.96.232.136:6666 (ESTABLISHED)
+calico-fe 6496 root   10u  IPv4  92109      0t0  TCP kube-master01:59814->10.96.232.136:6666 (ESTABLISHED)
+calico-fe 6496 root   11u  IPv4  92110      0t0  TCP kube-master01:59816->10.96.232.136:6666 (ESTABLISHED)
+controlle 7041 root    5u  IPv4  94507      0t0  TCP kube-master01:59886->10.96.232.136:6666 (ESTABLISHED)
+controlle 7041 root    8u  IPv4  95243      0t0  TCP kube-master01:59896->10.96.232.136:6666 (ESTABLISHED)
+controlle 7041 root   13u  IPv4  94519      0t0  TCP kube-master01:59902->10.96.232.136:6666 (ESTABLISHED)
+
+# lsof -i:6667 -P
+COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+etcd    5671 root    3u  IPv4  87820      0t0  TCP *:6667 (LISTEN)
+
