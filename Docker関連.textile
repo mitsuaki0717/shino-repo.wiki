@@ -647,7 +647,7 @@ systemctl status thermos
 http://mesos-master01:8081
 
 ==========================================
-●kubernetesでDockerをクラスタ化してみる
+●kubernetes(kubeadm)でDockerをクラスタ化してみる
 ==========================================
 事前準備
 hostsにクラスタに組み込むサーバの情報を記載
