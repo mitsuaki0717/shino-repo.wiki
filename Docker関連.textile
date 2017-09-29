@@ -649,6 +649,9 @@ http://mesos-master01:8081
 ==========================================
 ●kubernetes(kubeadm)でDockerをクラスタ化してみる
 ==========================================
+参考URL
+https://qiita.com/hana_shin/items/6ffc378ad1045aa2940a
+
 事前準備
 hostsにクラスタに組み込むサーバの情報を記載
 SELinux・Firewallは無効化しておく
@@ -865,5 +868,3 @@ controlle 7041 root   13u  IPv4  94519      0t0  TCP kube-master01:59902->10.96.
 # lsof -i:6667 -P
 COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 etcd    5671 root    3u  IPv4  87820      0t0  TCP *:6667 (LISTEN)
-
-
