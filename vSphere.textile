@@ -1,0 +1,76 @@
+============================================
+=            ESXi6.0 U2 構築               =
+============================================
+●パッチ適用
+esxcli software sources profile list -d /var/tmp/ESXi600-201605001.zip
+esxcli software profile update -d /var/tmp/ESXi600-201605001.zip -p ESXi-6.0.0-20160504001-standard
+
+[root@localhost:~/] esxcli software sources profile list -d /var/tmp/ESXi600-201605001.zip
+Name                             Vendor        Acceptance Level
+-------------------------------  ------------  ----------------
+ESXi-6.0.0-20160504001-no-tools  VMware, Inc.  PartnerSupported
+ESXi-6.0.0-20160504001-standard  VMware, Inc.  PartnerSupported
+
+
+[root@localhost:~] esxcli system version get
+   Product: VMware ESXi
+   Version: 6.0.0
+   Build: Releasebuild-3620759
+   Update: 2
+   Patch: 34
+   
+   
+esxcli software profile update -d /var/tmp/ESXi600-201605001.zip -p ESXi-6.0.0-20160504001-standard
+
+[root@localhost:~] esxcli system version get
+   Product: VMware ESXi
+   Version: 6.0.0
+   Build: Releasebuild-3825889
+   Update: 2
+   Patch: 37
+
+●ホスト名変更
+esxcli system hostname get
+esxcli system hostname set --host=POKEGO --domain=localhost
+esxcli system hostname get
+
+●NICチーミング
+
+●syslog設定変更
+ESXiホストのsyslogの保存期間・保存場所の設定を変更するには、以下の手順で行います。
+1.ホーム画面で［インベントリ］をクリックします。
+2.一覧からログ設定を変更したいESXiホストを選択します。
+3.右ペインの［構成］タブをクリックします。
+4.右ペインサイドメニューで［ソフトウェア］-［詳細設定］をクリックします。
+5.［詳細設定］画面が表示されるので、左側のツリーから［Syslog］-[global]を選択します。
+6.各オプションを設定します。オプションの内容は以下の通りです。
+以下の値を変更
+1024⇒10240
+Syslog.loggers.vmkernel.size
+
+●syslogサーバの設定
+1.ホーム画面で［インベントリ］をクリックします。
+2.一覧からログ設定を変更したいESXiホストを選択します。
+3.右ペインの［構成］タブをクリックします。
+4.右ペインサイドメニューで［ソフトウェア］-［詳細設定］をクリックします。
+5.［詳細設定］画面が表示されるので、左側のツリーから［Syslog］-[global]を選択します。
+Syslog.global.logHostの値を以下のように変更
+tcp://10.2.9.8:514
+
+以下のコマンドでsyslogを有効化
+esxcli network firewall ruleset set --ruleset-id=syslog --enabled=true
+確認コマンド
+esxcli network firewall ruleset list
+esxcli system syslog reload
+以下で接続テストを実施
+nc -z 10.2.9.8 514
+Connection to 10.2.9.8 514 port [tcp/shell] succeeded!
+
+●SSH有効時の通知を無効化
+1.インベントリから ESXi ホストを選択します。
+2.構成タブをクリックします。
+3.[ソフトウェア] メニューで 詳細設定をクリックします。
+4.UserVars > UserVars.SuppressShellWarning に移動します。
+5.値を 0 ～ 1 に設定します。
+6.OK をクリックします。
+
