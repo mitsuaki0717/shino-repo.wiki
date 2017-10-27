@@ -72,3 +72,104 @@ ora.DG_JUHAN_DATA01.dg
 ・インスタンスが起動した日時を表示する
 SQL> select to_char(STARTUP_TIME,'yyyy/mm/dd hh24:mi:ss') LastBootUp
   2  from v$instance;
+
+Oracleクライアントサイレントインストール
+導入OS：RHEL7
+
+binutils-2.23.52.0.1-12.el7.x86_64 
+compat-libcap1-1.10-3.el7.x86_64 
+compat-libstdc++-33-3.2.3-71.el7.i686
+compat-libstdc++-33-3.2.3-71.el7.x86_64
+gcc-4.8.2-3.el7.x86_64 
+gcc-c++-4.8.2-3.el7.x86_64 
+glibc-2.17-36.el7.i686 
+glibc-2.17-36.el7.x86_64 
+glibc-devel-2.17-36.el7.i686 
+glibc-devel-2.17-36.el7.x86_64 
+ksh
+libaio-0.3.109-9.el7.i686 
+libaio-0.3.109-9.el7.x86_64 
+libaio-devel-0.3.109-9.el7.i686 
+libaio-devel-0.3.109-9.el7.x86_64 
+libgcc-4.8.2-3.el7.i686 
+libgcc-4.8.2-3.el7.x86_64 
+libstdc++-4.8.2-3.el7.i686 
+libstdc++-4.8.2-3.el7.x86_64 
+libstdc++-devel-4.8.2-3.el7.i686 
+libstdc++-devel-4.8.2-3.el7.x86_64 
+libXi-1.7.2-1.el7.i686 
+libXi-1.7.2-1.el7.x86_64 
+libXtst-1.2.2-1.el7.i686 
+libXtst-1.2.2-1.el7.x86_64 
+make-3.82-19.el7.x86_64 
+sysstat-10.1.5-1.el7.x86_64 
+
+サポートサイトよりインストールバイナリをダウンロード
+
+=== インストール手順 ===
+1.事前準備
+　前提パッケージのインストール
+yum install -y binutils
+yum install -y compat-libcap1
+yum install -y compat-libstdc++-33.i686
+yum install -y gcc
+yum install -y gcc-c++
+yum install -y glibc.i686
+yum install -y glibc
+yum install -y glibc-devel.i686 
+yum install -y glibc-devel
+yum install -y ksh
+yum install -y libaio.i686 
+yum install -y libaio
+yum install -y libaio-devel.i686 
+yum install -y libaio-devel
+yum install -y libgcc.i686 
+yum install -y libgcc
+yum install -y libstdc++.i686 
+yum install -y libstdc++
+yum install -y libstdc++-devel.i686 
+yum install -y libstdc++-devel
+yum install -y libXi.i686 
+yum install -y libXi
+yum install -y libXtst.i686 
+yum install -y libXtst
+yum install -y make
+yum install -y sysstat
+
+　インストールユーザの作成
+groupadd -g 501 oinstall
+useradd -u 501 -g oinstall oracle
+
+　インストールディレクトリ作成
+※ディレクトリの所有権をインストールユーザにすること
+　(oracleユーザ)
+mkdir -p /opt/oracle/app/oracle
+chown -R oracle.oinstall /opt/oracle
+
+2.インストールバイナリを解凍
+unzip linuxamd64_12102_client.zip
+
+解凍後以下のレスポンスファイルを確認
+client/response/client_install.rsp
+
+上記のサンプルをコピーし編集
+cp -p client/response/client_install.rsp .
+
+編集方法については以下を参照
+client_install_サンプル.rsp
+
+2.インストール
+サイレントインストール実行
+/directory_path/runInstaller -silent -responseFile responsefilename
+
+3.インストール後作業
+　パッチ適用
+OPatchのバージョンアップ
+
+以下のコマンドでopatchのバージョンを確認
+$ORACLE_HOME/OPatch/opatch version
+
+　パッチ適用
+
+yum install -y psmisc
+
