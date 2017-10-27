@@ -868,3 +868,6 @@ controlle 7041 root   13u  IPv4  94519      0t0  TCP kube-master01:59902->10.96.
 # lsof -i:6667 -P
 COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 etcd    5671 root    3u  IPv4  87820      0t0  TCP *:6667 (LISTEN)
+
+
+https://qiita.com/mihirat/items/ebb0833d50c882398b0f
