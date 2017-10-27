@@ -73,6 +73,105 @@ ora.DG_JUHAN_DATA01.dg
 SQL> select to_char(STARTUP_TIME,'yyyy/mm/dd hh24:mi:ss') LastBootUp
   2  from v$instance;
 
+★1.インスタンス起動前に先に作成しておくディレクトリ
+設定しておかないとインスタンスが起動しない。
+audit_file_dest='/u01/app/oracle/admin/APSBKNDB/adump'
+
+audit_file_destを設定しない場合は
+audit_trail=NONEに設定し
+audit_file_dest=''に設定する
+
+★2.パスワードファイル作成
+orapwd $ORACLE_HOME/dbs/orapw$ORACLE_SID force=y ignorecase=y
+[oracle@DEVBUKDB001 ~]$ orapwd file=/u01/app/oracle/product/12.1.0/dbhome_1/dbs/orapwAPSBKNDB  force=y ignorecase=y
+
+Enter password for SYS:
+[oracle@DEVBUKDB001 ~]$
+[oracle@DEVBUKDB001 ~]$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.1.0 Production on 木 1月 19 18:03:30 2017
+
+Copyright (c) 1982, 2013, Oracle.  All rights reserved.
+
+Oracle Database 12c Release 12.1.0.1.0 - 64bit Production
+に接続されました。
+SQL> select * from v$pwfile_users;
+
+USERNAME                       SYSDB SYSOP SYSAS SYSBA SYSDG SYSKM     CON_ID
+------------------------------ ----- ----- ----- ----- ----- ----- ----------
+SYS                            TRUE  TRUE  FALSE FALSE FALSE FALSE          0
+
+★3.bashプロファイルにORACLE_SIDを追加
+[oracle@DEVBUKDB001 ~]$ cp .bash_profile .bash_profile.`date +%Y%m%d`
+[oracle@DEVBUKDB001 ~]$ vi .bash_profile
+[oracle@DEVBUKDB001 ~]$ cat .bash_profile
+# .bash_profile
+
+# Get the aliases and functions
+if [ -f ~/.bashrc ]; then
+        . ~/.bashrc
+fi
+
+# User specific environment and startup programs
+
+export ORACLE_BASE=/u01/app/oracle
+export ORACLE_HOME=/u01/app/oracle/product/12.1.0/dbhome_1
+export LANG=ja_JP.UTF-8
+export NLS_LANG=Japanese_Japan.AL32UTF8
+export ORACLE_SID=APSBKNDB
+
+PATH=$PATH:$HOME/bin:$ORACLE_HOME/bin
+
+export PATH
+
+★4.TEMP表領域追加
+「TEMP表領域を作成する」で作成してもリストア先のパスになっていないので表領域を再作成する必要がある。
+作成した場合はBIGFILEでファイルが作成されるが0byteになっている。
+「TEMP表領域を作成する」はチェックしない。
+[oracle@DEVBUKDB001 ~]$ ls -l /appsync-mounts/ora_common/oradata/BKNDB/temp*
+-rw-r----- 1 oracle oinstall 22548586496  1月 19 00:01 2017 /appsync-mounts/ora_common/oradata/BKNDB/temp01.dbf
+
+[oracle@DEVBUKDB001 ~]$ sqlplus / as sysdba
+
+SQL*Plus: Release 12.1.0.1.0 Production on 木 1月 19 18:07:01 2017
+
+Copyright (c) 1982, 2013, Oracle.  All rights reserved.
+
+Oracle Database 12c Release 12.1.0.1.0 - 64bit Production
+に接続されました。
+
+SQL> select tablespace_name from dba_tablespaces;
+
+TABLESPACE_NAME
+------------------------------
+SYSTEM
+SYSAUX
+TEMP
+USERS
+UNDOTBS
+AREA_16K_DATA
+AREA_DATA
+
+7行が選択されました。
+
+SQL>
+SQL> alter tablespace temp add tempfile '/appsync-mounts/ora_common/oradata/BKNDB/temp01.dbf' size 20G reuse;
+
+表領域が変更されました。
+
+SQL> select name from v$tempfile;
+
+NAME
+--------------------------------------------------------------------------------
+/appsync-mounts/ora_common/oradata/BKNDB/temp01.dbf
+
+★5.listener起動
+$ORACLE_HOME/network/admin/listener.ora
+$ORACLE_HOME/network/admin/tnsnames.ora
+再編集後
+$ lsnrctl start listener
+
+
 Oracleクライアントサイレントインストール
 導入OS：RHEL7
 
