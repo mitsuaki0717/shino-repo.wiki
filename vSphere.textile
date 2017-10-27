@@ -5,7 +5,7 @@
 esxcli software sources profile list -d /var/tmp/ESXi600-201605001.zip
 esxcli software profile update -d /var/tmp/ESXi600-201605001.zip -p ESXi-6.0.0-20160504001-standard
 
-[root@localhost:~/] esxcli software sources profile list \-d /var/tmp/ESXi600-201605001.zip
+[root@localhost:~/] esxcli software sources profile list -d /var/tmp/ESXi600-201605001.zip
 Name                             Vendor        Acceptance Level
 -------------------------------  ------------  ----------------
 ESXi-6.0.0-20160504001-no-tools  VMware, Inc.  PartnerSupported
