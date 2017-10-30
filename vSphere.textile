@@ -74,3 +74,5 @@ Connection to 10.2.9.8 514 port [tcp/shell] succeeded!
 5.値を 0 ～ 1 に設定します。
 6.OK をクリックします。
 
+●VSAN環境差分確認コマンド
+vsan.resync_dashboard <クラスタ名>
