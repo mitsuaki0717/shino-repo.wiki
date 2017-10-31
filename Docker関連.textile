@@ -185,12 +185,12 @@ gpgkey=http://yum.dockerproject.org/gpg
 
 vi /etc/yum.conf
 以下追記
-proxy=http://202.238.181.254:8080
+proxy=http://<プロキシIP>:8080
 
 vi .bash_profile
 以下追記
-export http_proxy=http://202.238.181.254:8080
-export https_proxy=http://202.238.181.254:8080
+export http_proxy=http://<プロキシIP>:8080
+export https_proxy=http://<プロキシIP>:8080
 export no_proxy=localhost,MESOS-DCM01
 
 source /root/.bash_profile
@@ -233,8 +233,8 @@ systemctl daemon-reload
 ・Docker-networkの設定
 vi /etc/sysconfig/docker-network
 以下を追記
-http_proxy=http://202.238.181.254:8080
-https_proxy=http://202.238.181.254:8080
+http_proxy=http://<プロキシIP>:8080
+https_proxy=http://<プロキシIP>:8080
 no_proxy=localhost,MESOS-DCM01,/var/run/docker.sock
 
 ・Docker-storageの設定
@@ -265,8 +265,8 @@ docker run --rm -it centos:6.8 cat /etc/redhat-release
 ・マスターノードのブートストラップ構築
 mkdir /opt/dcos-setup
 cd /opt/dcos-setup/
-export http_proxy=http://202.238.181.254:8080
-export https_proxy=http://202.238.181.254:8080
+export http_proxy=http://<プロキシIP>:8080
+export https_proxy=http://<プロキシIP>:8080
 export no_proxy=localhost,MESOS-DCM01
 curl -O https://downloads.dcos.io/dcos/stable/dcos_generate_config.sh
 
@@ -298,8 +298,8 @@ resolvers:
 - 10.2.124.190
 - 8.8.8.8
 use_proxy: 'true'
-http_proxy: http://202.238.181.254:8080
-https_proxy: http://202.238.181.254:8080
+http_proxy: http://<プロキシIP>:8080
+https_proxy: http://<プロキシIP>:8080
 no_proxy:
 - '.mesos.test.com'
 
@@ -344,8 +344,8 @@ scp MESOS-DCM01:/etc/yum.conf /etc/
 cat /etc/yum.conf |grep proxy
 vi /root/.bash_profile
 以下を追記
-export http_proxy=http://202.238.181.254:8080
-export https_proxy=http://202.238.181.254:8080
+export http_proxy=http://<プロキシIP>:8080
+export https_proxy=http://<プロキシIP>:8080
 export no_proxy=localhost,MESOS-DCM01
 
 source /root/.bash_profile
@@ -545,8 +545,8 @@ Delegate=yes
 
 vi /etc/sysconfig/docker-network
 以下を追記
-http_proxy=http://202.238.181.254:8080
-https_proxy=http://202.238.181.254:8080
+http_proxy=http://<プロキシIP>:8080
+https_proxy=http://<プロキシIP>:8080
 no_proxy=localhost,MESOS-MASTER01,MESOS-AGENT01,MESOS-AGENT02,/var/run/docker.sock
 
 vi /etc/sysconfig/docker
