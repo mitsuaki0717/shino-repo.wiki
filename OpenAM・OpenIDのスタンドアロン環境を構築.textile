@@ -2,6 +2,12 @@
 OS:CentOS7.4
 Hostname:test-Cent.test.com
 
+●CentOS7にGUIをインストール
+# yum -y groupinstall "GNOME Desktop"
+# systemctl set-default graphical.target
+# systemctl get-default
+# shutdown -r now
+
 ●FQDNを設定
 hostnamectl set-hostname test-Cent.test.com
 # vi /etc/sysconfig/network
