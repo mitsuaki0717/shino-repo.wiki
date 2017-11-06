@@ -1,0 +1,2 @@
+PosgreSQLをWindowsで構築
+レプリケーション機能を利用する
