@@ -24,6 +24,12 @@ systemctl stop libvirtd
 systemctl disable libvirtd
 systemctl status libvirtd
 
+●ipv6の無効化
+# vi /etc/sysctl.d/disable_ipv6.conf
+以下を記載
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+
 ●サブスクリプションの登録、削除
 登録
 subscription-manager register --username <ユーザID> --password <パスワード>
