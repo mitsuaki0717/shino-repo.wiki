@@ -2,6 +2,11 @@
 OS:CentOS7.4
 Hostname:test-Cent.test.com
 
+●FQDNを設定
+hostnamectl set-hostname test-Cent.test.com
+# vi /etc/sysconfig/network
+HOSTNAME=test-Cent.test.com
+
 ●openamユーザーの作成
 # useradd -s /sbin/nologin openam
 
