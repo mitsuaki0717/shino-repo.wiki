@@ -43,6 +43,7 @@ Proxypass / ajp://localhost:8009/
 以下を追記
 #!/bin/sh
 
+JAVA_HOME=/usr
 JAVA_OPTS="-server -Xmx1024m"
 
 export JAVA_OPTS
