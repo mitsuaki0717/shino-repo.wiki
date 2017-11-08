@@ -839,7 +839,7 @@ gpgkey=https://dl-ssl.google.com/linux/linux_signing_key.pub
 
 # yum install google-chrome-stable
 # vi /opt/google/chrome/google-chrome
-以下を記載
+一番下の行を変更
 else
     exec -a "$0" "$HERE/chrime" "$@" --user-data-dir=~
 fi
