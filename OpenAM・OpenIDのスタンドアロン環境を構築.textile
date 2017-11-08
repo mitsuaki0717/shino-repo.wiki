@@ -63,6 +63,9 @@ export JAVA_OPTS
 ●tomcatを起動
 # sudo -u openam /opt/tomcat/bin/startup.sh
 
+●初期設定
+ブラウザで以下のURLに接続
+https://test-cent.test.com/openam
 
 参考URL
 https://qiita.com/advent-calendar/2016/openam-alone
