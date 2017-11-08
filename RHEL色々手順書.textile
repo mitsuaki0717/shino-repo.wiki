@@ -825,3 +825,31 @@ rpm -ivh httpd-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm
 rd.lvm.lv=centos/root crashkernel=auto  vconsole.keymap=us rhgb quiet net.ifnames=0 biosdevname=0"
 上記を追記
 # grub2-mkconfig -o /boot/grub2/grub.cfg
+
+●CentOS7.Xにcrhomeをインストール
+リポジトリを追加
+# vi /etc/yum.repos.d/google.chrome.repo
+以下を追記
+[google-chrome]
+name=google-chrome
+baseurl=http://dl.google.com/linux/chrome/rpm/stable/$basearch
+enabled=1
+gpgcheck=1
+gpgkey=https://dl-ssl.google.com/linux/linux_signing_key.pub
+
+# yum install google-chrome-stable
+# vi /opt/google/chrome/google-chrome
+以下を記載
+else
+    exec -a "$0" "$HERE/chrime" "$@" --user-data-dir=~
+fi
+
+「ERROR:nacl_fork_delegate_linux.cc(315)」というエラーが出る場合
+
+vi /opt/google/chrome/google-chrome
+一番下の行を変更
+
+エラーが出る場合は以下を記載
+else
+    exec -a "$0" "$HERE/chrime" "$@" --no-sandbox --user-data-dir=~
+fi
