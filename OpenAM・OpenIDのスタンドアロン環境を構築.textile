@@ -9,9 +9,13 @@ Hostname:test-cent.test.com
 # shutdown -r now
 
 ●FQDNを設定
-hostnamectl set-hostname test-Cent.test.com
+hostnamectl set-hostname test-cent.test.com
 # vi /etc/sysconfig/network
 HOSTNAME=test-cent.test.com
+
+●hostsファイルの編集
+vi /etc/hosts
+192.168.0.100     test-cent.test.com
 
 ●openamユーザーの作成
 # useradd -s /sbin/nologin openam
