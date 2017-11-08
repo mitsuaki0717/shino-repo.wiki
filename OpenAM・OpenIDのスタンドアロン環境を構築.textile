@@ -45,8 +45,9 @@ Proxypass / ajp://localhost:8009/
 ↑のwarファイルは壊れてるっぽい。展開できない。
 以下の公式サイトからダウンロードする
 https://backstage.forgerock.com/downloads
-今回ダウンロードしたファイル
-「OpenAM-13.0.0.war」
+今回の案件で使用しているバージョンについては以下からダウンロード
+https://github.com/ForgeRock/openam-community-edition/releases
+「OpenAM-Community-Edition-11.0.3.war」
 
 # vi /opt/tomcat/bin/setenv.sh
 以下を追記
