@@ -1,6 +1,6 @@
 環境
 OS:CentOS7.4
-Hostname:test-Cent.test.com
+Hostname:test-cent.test.com
 
 ●CentOS7にGUIをインストール
 # yum -y groupinstall "GNOME Desktop"
@@ -11,7 +11,7 @@ Hostname:test-Cent.test.com
 ●FQDNを設定
 hostnamectl set-hostname test-Cent.test.com
 # vi /etc/sysconfig/network
-HOSTNAME=test-Cent.test.com
+HOSTNAME=test-cent.test.com
 
 ●openamユーザーの作成
 # useradd -s /sbin/nologin openam
