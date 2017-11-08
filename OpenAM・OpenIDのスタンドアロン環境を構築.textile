@@ -38,6 +38,11 @@ Proxypass / ajp://localhost:8009/
 
 ●OpenAMをダウンロード&デプロイ
 # wget http://download.forgerock.org/downloads/openam/OpenAM-14.0.0-SNAPSHOT_20161122.war -O /opt/tomcat/webapps/openam.war
+↑のwarファイルは壊れてるっぽい。展開できない。
+以下の公式サイトからダウンロードする
+https://backstage.forgerock.com/downloads
+今回ダウンロードしたファイル
+「OpenAM-13.0.0.war」
 
 # vi /opt/tomcat/bin/setenv.sh
 以下を追記
