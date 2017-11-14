@@ -68,5 +68,7 @@ export JAVA_OPTS
 ブラウザで以下のURLに接続
 https://test-cent.test.com/openam
 
+===OAuthを使ってプロバイダの設定を行う(12/9参照)
+
 参考URL
 https://qiita.com/advent-calendar/2016/openam-alone
