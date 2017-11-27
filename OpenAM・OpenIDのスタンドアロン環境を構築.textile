@@ -75,3 +75,5 @@ curl -k https://test-cent.test.com/openam/.well-known/openid-configuration
 
 参考URL
 https://qiita.com/advent-calendar/2016/openam-alone
+postgresqlを使う
+http://tryerror.net/tryerror/wordpress/post-259
