@@ -77,3 +77,36 @@ curl -k https://test-cent.test.com/openam/.well-known/openid-configuration
 https://qiita.com/advent-calendar/2016/openam-alone
 postgresqlを使う
 http://tryerror.net/tryerror/wordpress/post-259
+
+LinuxをLBにする
+IPエイリアスを設定(公開IP用)
+※クライアントからサービス用にリクエストを受け付けるためのIPアドレス
+eth1:0等
+
+IPフォワーディング設定
+vi /etc/sysctl.conf
+以下を追記
+net.ipv4.ip_forward = 1
+systemctl -p
+
+keepalivedおよびipvsadmをインストール
+yum install ipvsadm keepalived
+
+LVSの設定をクリアしておく
+ipvsadm -C
+
+keepalivedの設定
+設定ファイルのバックアップ
+cp -p /etc/keepalived/keepalived.conf /etc/keepalived/keepalived.conf_bkup
+
+
+
+サービスIPアドレス設定(上記手順で設定したVIPを指定)
+ipvsadm -A -t 192.168.1.100:80
+
+転送先となるIPおよびポートを設定する
+ipvsadm -a -t 192.168.1.100:80 -r 192.168.0.100:80 -m
+ipvsadm -a -t 192.168.1.100:80 -r 192.168.0.106:80 -m
+
+設定の確認
+ipvsadm -l
