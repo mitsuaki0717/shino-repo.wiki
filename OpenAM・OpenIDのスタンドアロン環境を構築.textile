@@ -55,6 +55,8 @@ https://github.com/ForgeRock/openam-community-edition/releases
 
 JAVA_HOME=/usr
 JAVA_OPTS="-server -Xmx1024m"
+※LBの配下にOpenAMを配置する場合は以下となる。
+JAVA_OPTS="-Xmx1024m -XX:MaxPermSize=256m"
 
 export JAVA_OPTS
 
@@ -146,3 +148,6 @@ virtual_server 192.168.1.100 80 {
         }
     }
 }
+
+OpenAMのデータストア用にPostgreSQLを使う
+http://tryerror.net/tryerror/wordpress/post-259
