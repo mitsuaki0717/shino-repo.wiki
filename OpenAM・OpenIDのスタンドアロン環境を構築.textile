@@ -110,3 +110,39 @@ ipvsadm -a -t 192.168.1.100:80 -r 192.168.0.106:80 -m
 
 設定の確認
 ipvsadm -l
+
+keepalived設定
+vi /etc/keepalived/keepalived.conf
+global_defs {
+   notification_email {
+   root@test.com !<通知メール送信先メールアドレス>
+   }
+   notification_email_from admin@test.com !<通知メール送信元メールアドレス>
+   smtp_server 127.0.0.1 !メール送信に使用するSMTPサーバのIPアドレス
+   smtp_connect_timeout 30
+   router_id LVS_DEVEL !ロードバランサを識別するための名前(デフォルト)
+}
+
+virtual_server 192.168.1.100 80 {
+    delay_loop 5
+    lb_algo wlc
+    lb_kind NAT
+    !persistence_timeout 0
+    protocol TCP
+    sorry_server 192.168.0.105 80
+
+    !振り分け先のwebサーバを追加する場合は以下の設定を追加
+    real_server 192.168.0.100 80 {
+        weight 1
+        inhibit_on_failure
+        HTTP_GET {
+            url {
+              path /openam/isAlive.jsp
+              status_code 200
+            }
+            connect_timeout 5
+            !nb_get_retry 3
+            !delay_before_retry 3
+        }
+    }
+}
