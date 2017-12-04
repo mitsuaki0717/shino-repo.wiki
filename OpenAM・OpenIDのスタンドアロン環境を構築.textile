@@ -113,6 +113,11 @@ ipvsadm -a -t 192.168.1.100:80 -r 192.168.0.106:80 -m
 設定の確認
 ipvsadm -l
 
+touch /etc/sysconfig/ipvsadm
+
+systemctl start ipvsadm
+systemctl enable ipvsadm
+
 keepalived設定
 vi /etc/keepalived/keepalived.conf
 global_defs {
@@ -148,6 +153,9 @@ virtual_server 192.168.1.100 80 {
         }
     }
 }
+
+systemctl start keepalived
+systemctl enable keepalived
 
 OpenAMのデータストア用にPostgreSQLを使う
 http://tryerror.net/tryerror/wordpress/post-259
