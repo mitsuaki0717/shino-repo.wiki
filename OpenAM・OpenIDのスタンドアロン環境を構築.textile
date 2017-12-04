@@ -159,3 +159,34 @@ systemctl enable keepalived
 
 OpenAMのデータストア用にPostgreSQLを使う
 http://tryerror.net/tryerror/wordpress/post-259
+
+テーブルを作成
+create table auth_users(
+    uid varchar(50),
+    cn varchar(50),
+    inetuserstatus varchar(20),
+    userpassword varchar(50),
+    ChangePassword varchar(50),
+    mail varchar(50),
+    sunIdentityMSISDNNumber varchar(50),
+    sn varchar(50),
+    manager varchar(50),
+    preferredlocale varchar(10),
+    iplanet_am_user_password_reset_force_reset varchar(50),
+    givenname varchar(50),
+    iplanet_am_user_alias_list varchar(50),
+    iplanet_am_user_account_life varchar(50),
+    telephonenumber varchar(50),
+    employeenumber varchar(50),
+    iplanet_am_user_auth_config varchar(50),
+    postaladdress varchar(50),
+    iplanet_am_user_password_resetoptions varchar(50),
+    iplanet_am_user_password_reset_question_answer varchar(50),
+    iplanet_am_user_success_url varchar(50),
+    iplanet_am_user_failure_url varchar(50)
+);
+
+openamサーバで実施
+wget https://jdbc.postgresql.org/download/postgresql-42.1.4.jre6.jar
+mv postgresql-42.1.4.jre6.jar /opt/tomcat/webapps/openam/WEB-INF/lib
+chown openam.openam postgresql-42.1.4.jre6.jar
