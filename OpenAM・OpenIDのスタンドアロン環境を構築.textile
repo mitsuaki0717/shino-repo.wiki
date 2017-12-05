@@ -190,3 +190,6 @@ openamサーバで実施
 wget https://jdbc.postgresql.org/download/postgresql-42.1.4.jre6.jar
 mv postgresql-42.1.4.jre6.jar /opt/tomcat/webapps/openam/WEB-INF/lib
 chown openam.openam postgresql-42.1.4.jre6.jar
+
+OpemAMの認証サーバを冗長構成にする
+https://blue21neo.blogspot.jp/p/centos6openam10-lvsnatopenam.html
