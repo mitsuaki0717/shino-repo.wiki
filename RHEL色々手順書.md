@@ -12,6 +12,8 @@ vmware-toolsインストール後にyum updateを実行すると
 `# yum update -y --releasever=6.5`
 
 ### ●RHEL7にGUI(日本語環境)をインストール
+1. RPMのインストール
+
 以下をインストールする
 
 `# yum -y groupinstall "gnome-desktop"`
@@ -20,7 +22,7 @@ vmware-toolsインストール後にyum updateを実行すると
 
 `# yum -y install ibus-kkc vlgothic-*`
 
-## ●デフォルトランレベルを5に設定(GUIをデフォルトに設定)
+2. デフォルトランレベルを5に設定(GUIをデフォルトに設定)
 
 /lib/systemd/system/multi-user.targetに以下の行を追記
 
