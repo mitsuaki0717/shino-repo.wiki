@@ -26,26 +26,26 @@ vmware-toolsインストール後にyum updateを実行すると
 
 /lib/systemd/system/multi-user.targetに以下の行を追記
 
-Wants=display-manager.service
+`Wants=display-manager.service`
 
 ※gnome-desktopをインストールすると自動的に以下のサービスが有効化され
 
 ブリッジが作成されるので以下のコマンドで無効化しておく。
 
-\# systemctl stop libvirtd
+`# systemctl stop libvirtd`
 
-\# systemctl disable libvirtd
+`# systemctl disable libvirtd`
 
-\# systemctl status libvirtd
+`# systemctl status libvirtd`
 
 ## ipv6の無効化
-\# vi /etc/sysctl.d/disable_ipv6.conf
+`# vi /etc/sysctl.d/disable_ipv6.conf`
 
 以下を記載
 
-net.ipv6.conf.all.disable_ipv6 = 1
+`net.ipv6.conf.all.disable_ipv6 = 1`
 
-net.ipv6.conf.default.disable_ipv6 = 1
+`net.ipv6.conf.default.disable_ipv6 = 1`
 
 ## ●サブスクリプションの登録、削除
 1. 登録
