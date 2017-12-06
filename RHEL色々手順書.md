@@ -1,20 +1,19 @@
-======== RHEL構築メモ ========
-●vmware-toolsについての注意
+### ●vmware-toolsについての注意
 vmware-toolsインストール後にyum updateを実行すると
 正常にvmware-toolsが機能しない(カーネルのバージョンが上がってしまうから・・・)
 対処方法は以下を実行する
-/usr/bin/vmware-config-tools.pl
+\# /usr/bin/vmware-config-tools.pl
 
-●バージョン指定のyumUpdate
+### ●バージョン指定のyumUpdate
 yum update -y --releasever=6.5
 
-●RHEL7にGUI(日本語環境)をインストール
+### ●RHEL7にGUI(日本語環境)をインストール
 以下をインストールする
 yum -y groupinstall "gnome-desktop"
 yum -y groupinstall x11
 yum -y install ibus-kkc vlgothic-*
 
-・デフォルトランレベルを5に設定(GUIをデフォルトに設定)
+## ●デフォルトランレベルを5に設定(GUIをデフォルトに設定)
 /lib/systemd/system/multi-user.targetに以下の行を追記
 Wants=display-manager.service
 
@@ -24,13 +23,13 @@ systemctl stop libvirtd
 systemctl disable libvirtd
 systemctl status libvirtd
 
-●ipv6の無効化
-# vi /etc/sysctl.d/disable_ipv6.conf
+## ipv6の無効化
+\# vi /etc/sysctl.d/disable_ipv6.conf
 以下を記載
 net.ipv6.conf.all.disable_ipv6 = 1
 net.ipv6.conf.default.disable_ipv6 = 1
 
-●サブスクリプションの登録、削除
+## ●サブスクリプションの登録、削除
 登録
 subscription-manager register --username <ユーザID> --password <パスワード>
 subscription-manager subscribe --auto
@@ -39,7 +38,7 @@ subscription-manager subscribe --auto
 subscription-manager unsubscribe --all
 subscription-manager unregister
 
-●RHEL7にeclipseをインストール
+## ●RHEL7にeclipseをインストール
 バイナリを/usrに展開
 tar -zxvf /var/tmp/eclipse-java-neon-3-linux-gtk-x86_64.tar.gz -C /usr/
 リンクを作成
@@ -58,7 +57,7 @@ Type=Application
 Terminal=0
 ==================================
 
-●ディスクの操作
+## ●ディスクの操作
 ◆◆◆◆   LVM拡張手順   ◆◆◆◆
 
 parted
@@ -189,7 +188,7 @@ mkfs.ext4 /dev/VolGroup01/LogVol00
 
 
 ======================================================================================================
-●Apacheインストール
+## ●Apacheインストール
 ======================================================================================================
 yum -y install pcre-devel
 yum -y install expat-devel
@@ -229,9 +228,9 @@ porg -lD "make install"
 
 ==================================================
 アンインストール
-# porg -a 
+\# porg -a 
 python-3.6.1
-# porg -r python-3.6.1
+\# porg -r python-3.6.1
 ==================================================
 
 Apache インストール
@@ -244,18 +243,18 @@ make
 porg -lD "make install"
 
 ======================================================================================================
-●PHPインストール
+## ●PHPインストール
 ======================================================================================================
 ■PHPのインストール
-# yum install libxml2-devel
-# tar zxvf php-7.1.7.tar.gz
-# cd php-7.1.7
-# ./configure --prefix=/usr/local/php7 --with-apxs2=/opt/httpd-2.4.20/bin/apxs
-# make
-# porg -lD "make install"
+\# yum install libxml2-devel
+\# tar zxvf php-7.1.7.tar.gz
+\# cd php-7.1.7
+\# ./configure --prefix=/usr/local/php7 --with-apxs2=/opt/httpd-2.4.20/bin/apxs
+\# make
+\# porg -lD "make install"
 
 ■PHPの設定
-# vi /opt/httpd-2.4.20/conf/httpd.conf
+\# vi /opt/httpd-2.4.20/conf/httpd.conf
 以下の設定を追加
 <IfModule mime_module>
     AddType application/x-httpd-php .html
@@ -266,7 +265,7 @@ porg -lD "make install"
 </FilesMatch>
 
 ■Apacheの自動起動設定
-# vi /etc/systemd/system/httpd.service
+\# vi /etc/systemd/system/httpd.service
 以下を記載
 [Unit]
 Description=The Apache2.4 HTTP Server
@@ -281,14 +280,14 @@ ExecStop=/opt/httpd-2.4.20/bin/httpd -k stop
 [Install]
 WantedBy=multi-user.target
 
-# chmod +x httpd.service
+\# chmod +x httpd.service
 
-# systemctl daemon-reload
-# systemctl start httpd.service
-# systemctl enable httpd.service
+\# systemctl daemon-reload
+\# systemctl start httpd.service
+\# systemctl enable httpd.service
 
 ========================================================
-●MySQLインストール
+## ●MySQLインストール
 ========================================================
 yum -y remove mariadb-libs
 
@@ -319,10 +318,10 @@ yumを使う場合はDNSが必要
 yum localinstall mysql57-community-release-el6-11.noarch.rpm
 
 ■初期設定
-# systemctl start mysqld
-# cat /var/log/mysqld.log | grep 'password is generated'
+\# systemctl start mysqld
+\# cat /var/log/mysqld.log | grep 'password is generated'
 
-[root@TEST-LAMP mysql]# mysql_secure_installation
+[root@TEST-LAMP mysql]\# mysql_secure_installation
 
 Securing the MySQL server deployment.
 
@@ -389,13 +388,13 @@ Success.
 
 All done!
 
-# vi /etc/my.cnf
+\# vi /etc/my.cnf
 以下を追記
 character-set-server=utf8
 datadir=/var/lib/mysql
 socket=/var/lib/mysql/mysql.sock
 
-# Disabling symbolic-links is recommended to prevent assorted security risks
+\# Disabling symbolic-links is recommended to prevent assorted security risks
 symbolic-links=0
 
 log-error=/var/log/mysqld.log
@@ -411,28 +410,28 @@ default-character-set=utf8
 default-character-set=utf8
 
 
-●Pythonのインストール
+## ●Pythonのインストール
 Pythonをインストールするためにzlib-develが必要になるためインストールしておく
 
-# yum install -y zlib-devel
-# cd /var/tmp
-# tar zxvf Python-3.6.1.tgz
-# cd Python-3.6.1
-# ./configure --enable-shared --enable-optimizations
-# make
-# porg -lD "make install"
+\# yum install -y zlib-devel
+\# cd /var/tmp
+\# tar zxvf Python-3.6.1.tgz
+\# cd Python-3.6.1
+\# ./configure --enable-shared --enable-optimizations
+\# make
+\# porg -lD "make install"
 
 ※Pythonにssl Moduleを有効化する場合の手順
 configureの後に以下を実施
 
-# yum install openssl-devel
-# find / -name openssl
+\# yum install openssl-devel
+\# find / -name openssl
 /usr/bin/openssl
 /usr/lib64/openssl
 /usr/include/openssl
 
 /usr以下にインストールされていることを確認
-# vi Modules/Setup
+\# vi Modules/Setup
 以下の行を修正
 SSL=/usr
 _ssl _ssl.c \
@@ -444,12 +443,12 @@ $ python
 
 ・インストール後の確認
 以下の様なエラーが出た場合はライブラリが読み込めていないので、linkを作成する
-[root@RBYDB01 ~]# python3
+[root@RBYDB01 ~]\# python3
 python3: error while loading shared libraries: libpython3.6m.so.1.0: cannot open shared object file: No such file or directory
 
 以下のコマンドで読み込めないライブラリを確認する
 ldd /usr/local/bin/python3
-[root@RBYAP01 ~]# ldd /usr/local/bin/python3
+[root@RBYAP01 ~]\# ldd /usr/local/bin/python3
         linux-vdso.so.1 =>  (0x00007ffc25ade000)
         libpython3.6m.so.1.0 => not found
         libpthread.so.0 => /lib64/libpthread.so.0 (0x00007fa89ff67000)
@@ -463,7 +462,7 @@ ldd /usr/local/bin/python3
 以下のコマンドでリンクを作成
 ln -s /usr/local/lib/libpython3.6m.so.1.0 /lib64/
 
-●mod_wsgiのインストール
+## ●mod_wsgiのインストール
 tar xzvf mod_wsgi-4.5.15.tar.gz
 cd mod_wsgi-4.5.15/
 ./configure --with-python= /usr/local/bin/python3.6
@@ -526,7 +525,7 @@ httpd-2.4.20/build/rpm/httpd.init
 cp /var/tmp/httpd-2.4.20/build/rpm/httpd.init /etc/rc.d/init.d/httpd
 
 
-●proxy設定(CentOSの場合)
+## ●proxy設定(CentOSの場合)
 yumを使えるようにするためプロキシの設定を追加する。
 /etc/yum.confに以下を追記する
 
@@ -537,7 +536,7 @@ proxy_username=ユーザー名
 proxy_password=パスワード
 
 
-●DHCP設定
+## ●DHCP設定
 
 subnet 172.20.49.0 netmask 255.255.255.0 {
 	range                      172.20.49.236 172.20.49.236;　#開始IP 終了IPを記載
@@ -549,7 +548,7 @@ subnet 172.20.49.0 netmask 255.255.255.0 {
 host HITOKAGE{ hardware ethernet 00:0c:29:03:81:85; }
 
 
-●DM-Multipath設定
+## ●DM-Multipath設定
 device-mapper-multipath-0.4.9-93.el6.x86_64.rpmをインストール
 mpathconfコマンドでmultipath.confを生成する。
 
@@ -582,14 +581,14 @@ RHEL6 rawデバイスマッピング
 https://access.redhat.com/ja/solutions/1491953
 
 
-●tmpfsのサイズ変更
+## ●tmpfsのサイズ変更
 /etc/fstabを変更
 変更前：
 tmpfs	/dev/shm	tmpfs	defaults	0 0
 変更後：
 tmpfs	/dev/shm	tmpfs	defaults,size=153600M	0 0
 
-●DM-multipathを使用時のLUN拡張対応
+## ●DM-multipathを使用時のLUN拡張対応
 1.確認したデバイスを再スキャン
 確認したsdデバイスすべてを再スキャンする
 echo 1 > /sys/block/<sdデバイス名>/device/rescan 
@@ -614,7 +613,7 @@ multipathd -k'resize map mpathe'
 multipath -ll
 
 
-●bonbing設定
+## ●bonbing設定
 以下のファイルを編集
 ・/etc/sysconfig/network-scripts/ifcfg-eth0
 TYPE=Ethernet
@@ -671,54 +670,54 @@ cat /proc/net/bonding/bond0
 
 
 ======================================================================================================
-●Zabbix3.0インストール
+## ●Zabbix3.0インストール
 ======================================================================================================
 ・リポジトリ登録
-# rpm -ivh http://repo.zabbix.com/zabbix/3.0/rhel/7/x86_64/zabbix-release-3.0-1.el7.noarch.rpm
+\# rpm -ivh http://repo.zabbix.com/zabbix/3.0/rhel/7/x86_64/zabbix-release-3.0-1.el7.noarch.rpm
 
 ※事前にMySQLをインストールしておくこと
 MySQLの初期セットアップについては以下を参照
 http://vdeep.net/centos7-mysql#yum
-# systemctl start mysqld.service
-# systemctl enable mysqld.service
+\# systemctl start mysqld.service
+\# systemctl enable mysqld.service
 初期パスワードを確認
-# cat /var/log/mysqld.log | grep root
+\# cat /var/log/mysqld.log | grep root
 
-# mysql_secure_installation(初期セットアップ)
+\# mysql_secure_installation(初期セットアップ)
 
 ・Zabbixのインストール
-# yum install zabbix-server-mysql zabbix-web-mysql zabbix-web-japanese zabbix-agent zabbix-get zabbix-sender
+\# yum install zabbix-server-mysql zabbix-web-mysql zabbix-web-japanese zabbix-agent zabbix-get zabbix-sender
 
 ・Zabbix用のDBを作成
-# mysql -uroot -p
+\# mysql -uroot -p
 mysql> create database zabbix character set utf8 collate utf8_bin;
 mysql> grant all privileges on zabbix.* to zabbix@localhost identified by 'P@ssw0rd';
 mysql> quit
 
-# zcat /usr/share/doc/zabbix-server-mysql-3.0.10/create.sql.gz | mysql -u zabbix -p zabbix
+\# zcat /usr/share/doc/zabbix-server-mysql-3.0.10/create.sql.gz | mysql -u zabbix -p zabbix
 
 ・設定ファイル編集
-# vi /etc/zabbix/zabbix_server.conf
+\# vi /etc/zabbix/zabbix_server.conf
 以下の項目を変更
 DBHost=localhost
 DBName=zabbix
 DBUser=zabbix
 DBPassword=zabbix
 
-#vi /etc/httpd/conf.d/zabbix.conf
+\# vi /etc/httpd/conf.d/zabbix.conf
 以下の項目を変更
 php_value date.timezone Asia/Tokyo
 
 ・Zabbixを起動
-# systemctl start zabbix-server.service
-# systemctl start zabbix-agent.service
-# systemctl start httpd.service
-# systemctl enable zabbix-server.service
-# systemctl enable zabbix-agent.service
-# systemctl enable httpd.service
+\# systemctl start zabbix-server.service
+\# systemctl start zabbix-agent.service
+\# systemctl start httpd.service
+\# systemctl enable zabbix-server.service
+\# systemctl enable zabbix-agent.service
+\# systemctl enable httpd.service
 
 ========================================================
-●sourceからRPMを作成
+## ●sourceからRPMを作成
 ========================================================
 1.rpm作成用ユーザを作成する
 useradd rpmuser
@@ -739,30 +738,30 @@ lua-devel-5.1.4-14.el7.x86_64.rpm
 httpd-2.4.25.tar.bz2
 
 4.sourceからRPMを作成する
-# yum install -y libuuid-devel
-# su - rpmuser
-$ rpmbuild -tb --clean apr-1.5.2.tar.bz2
-$ exit
-# cd /home/rpmuser/rpmbuild/RPMS/x86_64/
-# rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
-# yum install -y apr-util-devel
-# yum install -y openssl-devel
-# su - rpmuser
-$ rpmbuild --rebuild --clean distcache-1.4.5-23.src.rpm
-$ exit
-# rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
-# yum install -y mailcap
-# yum install -y libxml2-devel
-# rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm
-# su - rpmuser
-$ rpmbuild -tb --clean httpd-2.4.9.tar.bz2
-$ exit
-# cd /home/rpmuser/rpmbuild/RPMS/x86_64
-# rpm -ivh httpd-2.4.9-1.x86_64.rpm
-# rpm -ivh httpd-devel-2.4.9-1.x86_64.rpm
+\# yum install -y libuuid-devel
+\# su - rpmuser
+\$ rpmbuild -tb --clean apr-1.5.2.tar.bz2
+\$ exit
+\# cd /home/rpmuser/rpmbuild/RPMS/x86_64/
+\# rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
+\# yum install -y apr-util-devel
+\# yum install -y openssl-devel
+\# su - rpmuser
+\$ rpmbuild --rebuild --clean distcache-1.4.5-23.src.rpm
+\$ exit
+\# rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
+\# yum install -y mailcap
+\# yum install -y libxml2-devel
+\# rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm
+\# su - rpmuser
+\$ rpmbuild -tb --clean httpd-2.4.9.tar.bz2
+\$ exit
+\# cd /home/rpmuser/rpmbuild/RPMS/x86_64
+\# rpm -ivh httpd-2.4.9-1.x86_64.rpm
+\# rpm -ivh httpd-devel-2.4.9-1.x86_64.rpm
 
 
-######## httpd-2.4.25におけるバグ ########
+\######## httpd-2.4.25におけるバグ ########
 
 以下のエラーが表示される
 ===========================================================
@@ -803,7 +802,7 @@ yum install -y libxml2-devel
 
 
 作成したRPMからApacheインストール
-●RHEL6
+## ●RHEL6
 yum install -y expat-devel
 yum install -y db4-devel
 rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
@@ -812,7 +811,7 @@ rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
 rpm -Uvh lua-devel-5.1.4-4.1.el6.x86_64.rpm lua-5.1.4-4.1.el6.x86_64.rpm
 rpm -Uvh httpd-2.4.25-1.x86_64.rpm httpd-tools-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm
 
-●RHEL7
+## ●RHEL7
 yum install -y mailcap
 yum install -y apr-util-devel
 rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
@@ -820,13 +819,13 @@ rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
 rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm
 rpm -ivh httpd-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm
 
-●CentOSでNICの名称変更
+## ●CentOSでNICの名称変更
 /etc/default/grubを編集
 rd.lvm.lv=centos/root crashkernel=auto  vconsole.keymap=us rhgb quiet net.ifnames=0 biosdevname=0"
 上記を追記
-# grub2-mkconfig -o /boot/grub2/grub.cfg
+\# grub2-mkconfig -o /boot/grub2/grub.cfg
 
-●CentOS7.Xにcrhomeをインストール
+## ●CentOS7.Xにcrhomeをインストール
 リポジトリを追加
 # vi /etc/yum.repos.d/google.chrome.repo
 以下を追記
@@ -837,8 +836,8 @@ enabled=1
 gpgcheck=1
 gpgkey=https://dl-ssl.google.com/linux/linux_signing_key.pub
 
-# yum install google-chrome-stable
-# vi /opt/google/chrome/google-chrome
+\# yum install google-chrome-stable
+\# vi /opt/google/chrome/google-chrome
 一番下の行を変更
 else
     exec -a "$0" "$HERE/chrime" "$@" --user-data-dir=~
@@ -854,7 +853,7 @@ else
     exec -a "$0" "$HERE/chrime" "$@" --no-sandbox --user-data-dir=~
 fi
 
-●CentOS7にRDPで接続する
+## ●CentOS7にRDPで接続する
 https://kogelog.com/2015/03/02/20150302-01/
 
 リポジトリの追加
