@@ -1,32 +1,48 @@
 ### ●vmware-toolsについての注意
 vmware-toolsインストール後にyum updateを実行すると
+
 正常にvmware-toolsが機能しない(カーネルのバージョンが上がってしまうから・・・)
+
 対処方法は以下を実行する
-\# /usr/bin/vmware-config-tools.pl
+
+`# /usr/bin/vmware-config-tools.pl`
 
 ### ●バージョン指定のyumUpdate
-yum update -y --releasever=6.5
+
+`# yum update -y --releasever=6.5`
 
 ### ●RHEL7にGUI(日本語環境)をインストール
 以下をインストールする
-yum -y groupinstall "gnome-desktop"
-yum -y groupinstall x11
-yum -y install ibus-kkc vlgothic-*
+
+`# yum -y groupinstall "gnome-desktop"`
+
+`# yum -y groupinstall x11`
+
+`# yum -y install ibus-kkc vlgothic-*`
 
 ## ●デフォルトランレベルを5に設定(GUIをデフォルトに設定)
+
 /lib/systemd/system/multi-user.targetに以下の行を追記
+
 Wants=display-manager.service
 
 ※gnome-desktopをインストールすると自動的に以下のサービスが有効化され
+
 ブリッジが作成されるので以下のコマンドで無効化しておく。
-systemctl stop libvirtd
-systemctl disable libvirtd
-systemctl status libvirtd
+
+\# systemctl stop libvirtd
+
+\# systemctl disable libvirtd
+
+\# systemctl status libvirtd
 
 ## ipv6の無効化
 \# vi /etc/sysctl.d/disable_ipv6.conf
+
 以下を記載
+
 net.ipv6.conf.all.disable_ipv6 = 1
+
 net.ipv6.conf.default.disable_ipv6 = 1
 
 ## ●サブスクリプションの登録、削除
