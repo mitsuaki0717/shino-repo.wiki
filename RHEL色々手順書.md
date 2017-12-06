@@ -48,31 +48,52 @@ net.ipv6.conf.all.disable_ipv6 = 1
 net.ipv6.conf.default.disable_ipv6 = 1
 
 ## ●サブスクリプションの登録、削除
-登録
-subscription-manager register --username <ユーザID> --password <パスワード>
-subscription-manager subscribe --auto
+1. 登録
 
-削除
-subscription-manager unsubscribe --all
-subscription-manager unregister
+`# subscription-manager register --username <ユーザID> --password <パスワード>`
+
+`# subscription-manager subscribe --auto`
+
+2. 削除
+
+`# subscription-manager unsubscribe --all`
+
+`# subscription-manager unregister`
 
 ## ●RHEL7にeclipseをインストール
-バイナリを/usrに展開
-tar -zxvf /var/tmp/eclipse-java-neon-3-linux-gtk-x86_64.tar.gz -C /usr/
-リンクを作成
-ln -s /usr/eclipse/eclipse /usr/bin/eclipse
-vi /usr/share/applications/eclipse-4.6.3.desktop
+
+1. バイナリを/usrに展開
+
+`# tar -zxvf /var/tmp/eclipse-java-neon-3-linux-gtk-x86_64.tar.gz -C /usr/`
+
+2. リンクを作成
+
+`# ln -s /usr/eclipse/eclipse /usr/bin/eclipse`
+
+`# vi /usr/share/applications/eclipse-4.6.3.desktop`
+
 ======== 以下を記載 ==============
+
 [Desktop Entry]
+
 Encoding=UTF-8
+
 Name=Eclipse 4.6.3
+
 Comment=Eclipse Luna
+
 Exec=/usr/bin/eclipse
+
 Icon=/usr/eclipse/icon.xpm
+
 Categories=Application;Development;Java;IDE
+
 Version=1.0
+
 Type=Application
+
 Terminal=0
+
 ==================================
 
 ## ●ディスクの操作
