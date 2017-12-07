@@ -18,3 +18,5 @@ EIPをインスタンスに紐づける
 https://aws.amazon.com/jp/getting-started/projects/scalable-wordpress-website/01/
 
 https://datahotel.io/archives/885
+
+http://akiyoko.hatenablog.jp/entry/2015/06/04/232220
