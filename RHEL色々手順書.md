@@ -563,3 +563,7 @@ rpm -ivh epel-release-7-5.noarch.rpm nux-dextop-release-0-5.el7.nux.noarch.rpm
 yum install -y xrdp tigervnc-server
 systemctl start xrdp.service
 systemctl enable xrdp.service
+
+## ●yumでインストールする時のたしなみ
+--showduplicatesオプションで詳細バージョンを確認できる
+yum list --showduplicates|grep jdk|grep 1.8
