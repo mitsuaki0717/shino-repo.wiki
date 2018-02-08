@@ -110,7 +110,6 @@ parted
 番号  開始  終了  サイズ  タイプ  ファイルシステム  フラグ
 
 (parted) mkpart
-mkpart    mkpart
 (parted) mkpart primary
 ファイルシステムの種類?  [ext2]? ext4
 開始? 0
@@ -146,7 +145,7 @@ lvextend -l +100%FREE /dev/vg_rhel6test/LogVol01
   Size of logical volume vg_rhel6test/LogVol00 changed from 4.00 GiB (1024 extents) to 14.00 GiB (3583 extents).
   Logical volume LogVol00 successfully resized
   
-・以下のコマンドでファイルシステムを作成
+・以下のコマンドでファイルシステムを拡張
 resize2fs /dev/vg_rhel6test/LogVol01
 
 ★新規パーティションを作成する場合
