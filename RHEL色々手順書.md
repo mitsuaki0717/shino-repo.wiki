@@ -571,6 +571,7 @@ yum list --showduplicates|grep jdk|grep 1.8
 ## ●ローカルDVDをリポジトリに
 
 以下のコマンドでDVD(ISO)をマウント
+
 `mount -o loop -t iso9660 xxx.iso /media`
 
 /etc/yum.repos.d/dvd.repoのファイルを作成or編集
