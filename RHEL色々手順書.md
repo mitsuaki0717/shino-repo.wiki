@@ -591,4 +591,10 @@ enabled=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
 
 #### ●yumコマンド
-`yum --enablerepo=dvd <Packeage>`
+`yum install --enablerepo=dvd <Packeage>`
+
+以下のオプションでリポジトリを有効化又は無効化する
+
+--enablerepo
+
+--disablerepo
