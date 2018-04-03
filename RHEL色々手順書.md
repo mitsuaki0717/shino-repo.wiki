@@ -565,11 +565,13 @@ systemctl enable xrdp.service
 
 ## ●yumでインストールする時のたしなみ
 --showduplicatesオプションで詳細バージョンを確認できる
+
 yum list --showduplicates|grep jdk|grep 1.8
 
 ## ●ローカルDVDをリポジトリに
 
 /etc/yum.repos.d/dvd.repoのファイルを作成or編集
+
 [dvd]
 name=dvd
 baseurl=file:///media/
