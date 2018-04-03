@@ -573,8 +573,13 @@ yum list --showduplicates|grep jdk|grep 1.8
 /etc/yum.repos.d/dvd.repoのファイルを作成or編集
 
 [dvd]
+
 name=dvd
+
 baseurl=file:///media/
+
 gpgcheck=1
+
 enabled=1
+
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release
