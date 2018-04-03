@@ -572,6 +572,8 @@ yum list --showduplicates|grep jdk|grep 1.8
 
 /etc/yum.repos.d/dvd.repoのファイルを作成or編集
 
+=========以下を記載=========
+
 [dvd]
 
 name=dvd
