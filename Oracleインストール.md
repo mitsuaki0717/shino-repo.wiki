@@ -1,8 +1,11 @@
 
 #### ・Oracleユーザ作成
 `# groupadd oinstall`
+
 `# groupadd dba`
+
 `# useradd -g oinstall -G dba oracle`
+
 `# passwd oracle`
 
 /etc/sysctl.confへ以下を追記
@@ -35,6 +38,8 @@ oracle           hard    nproc           16384
 oracle           soft    stack           10240
 
 `# mkdir -p /opt/oracle`
+
 `# chown -R oracle:oinstall /opt/oracle`
+
 `# chmod -R 775 /opt/oracle`
 
