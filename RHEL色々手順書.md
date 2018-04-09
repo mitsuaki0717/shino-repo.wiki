@@ -99,34 +99,52 @@ Terminal=0
 ## ●ディスクの操作
 ◆◆◆◆   LVM拡張手順   ◆◆◆◆
 
-parted
-(parted) mklabel gpt
-(parted) print
-モデル: VMware Virtual disk (scsi)
-ディスク /dev/sdb: 10.7GB
-セクタサイズ (論理/物理): 512B/512B
-パーティションテーブル: gpt
+`parted`
 
-番号  開始  終了  サイズ  タイプ  ファイルシステム  フラグ
+`(parted) mklabel gpt`
 
-(parted) mkpart
-(parted) mkpart primary
-ファイルシステムの種類?  [ext2]? ext4
-開始? 0
-終了? -0
-警告: The resulting partition is not properly aligned for best performance.
-無視(I)/Ignore/取消(C)/Cancel? i
-(parted)
-(parted) print
-モデル: VMware Virtual disk (scsi)
-ディスク /dev/sdb: 10.7GB
-セクタサイズ (論理/物理): 512B/512B
-パーティションテーブル: msdos
+`(parted) print`
 
-番号  開始  終了    サイズ  タイプ   ファイルシステム  フラグ
- 1    512B  10.7GB  10.7GB  primary
+`モデル: VMware Virtual disk (scsi)`
 
-(parted)
+`ディスク /dev/sdb: 10.7GB`
+
+`セクタサイズ (論理/物理): 512B/512B`
+
+`パーティションテーブル: gpt`
+
+`番号  開始  終了  サイズ  タイプ  ファイルシステム  フラグ`
+
+`(parted) mkpart`
+
+`(parted) mkpart primary`
+
+`ファイルシステムの種類?  [ext2]? ext4`
+
+`開始? 0`
+
+`終了? -0`
+
+`警告: The resulting partition is not properly aligned for best performance.`
+
+`無視(I)/Ignore/取消(C)/Cancel? i`
+
+`(parted)`
+
+`(parted) print`
+
+`モデル: VMware Virtual disk (scsi)`
+
+`ディスク /dev/sdb: 10.7GB`
+
+`セクタサイズ (論理/物理): 512B/512B`
+
+`パーティションテーブル: msdos`
+
+`番号  開始  終了    サイズ  タイプ   ファイルシステム  フラグ
+ 1    512B  10.7GB  10.7GB  primary`
+
+`(parted)`
 
 ★/dev/sdb1をボリュームグループ(vg_rhel6test)に追加する
 pvcreate /dev/sdb1
