@@ -242,44 +242,68 @@ RHEL7ファイルシステム拡張(テンプレートからのデプロイ時)
 4.拡張した論理ボリュームを有効にします。
 　　swapon -v /dev/VolGroup00/LogVol01
 
-◆◆◆◆   LVM新規作成手順   ◆◆◆◆
+##◆◆◆◆   LVM新規作成手順   ◆◆◆◆
+
 1.デバイス確認とパーティションテーブル作成
+
 fdisk -l
+
 parted /dev/sde
+
 =============================
+
 mklabel gpt
+
 mkpart primary 0 -0
+
 set 1 lvm on
+
 print
+
 quit
+
 =============================
 
 2.物理ボリュームとして追加
+
 ・pvcreate <デバイス名>
+
 pvcreate /dev/sde1
+
 pvscan
 
 3.新規ボリュームグループを作成
+
 ・vgcreate <ボリュームグループ名> <デバイス名>
+
 vgcreate VolGroup01 /dev/sde1
+
 vgdisplay
 
 4.LVボリュームを作成
+
 ・lvcreate -n <LVボリュームパス>  -l 100%FREE <ボリュームグループ名>
+
 lvcreate -n /dev/VolGroup01/LogVol00 -l 100%FREE VolGroup01
 
 5.ファイルシステムを作成
+
 ・mkfs.ext4 <LVボリュームパス>
+
 mkfs.ext4 /dev/VolGroup01/LogVol00
 
 ## ●proxy設定(CentOSの場合)
+
 yumを使えるようにするためプロキシの設定を追加する。
+
 /etc/yum.confに以下を追記する
 
 proxy=http://<proxyIPアドレス>:8080/
 
 プロキシの認証が必要な場合は以下も追加
+
 proxy_username=ユーザー名
+
 proxy_password=パスワード
 
 
