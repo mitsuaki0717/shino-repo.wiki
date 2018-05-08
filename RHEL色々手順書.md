@@ -201,27 +201,33 @@ LVM縮小(サイズは変更後のサイズを指定。減らすサイズじゃ�
 
 論理ボリューム名を確認
 
-lvdisplay
+`lvdisplay`
 
 削除対象のボリュームがマウントされていないことを確認する
 
-df -h
+`df -h`
 
 論理ボリュームの非アクティブ化
 
-lvchange -an /dev/VolGroup/LogVol03
+`lvchange -an /dev/VolGroup/LogVol03`
 
 論理ボリューム削除
 
-lvremove /dev/VolGroup/LogVol03
+`lvremove /dev/VolGroup/LogVol03`
 
 RHEL7ファイルシステム拡張(テンプレートからのデプロイ時)
-parted -s /dev/sdb 'mklabel msdos mkpart primary xfs 0 -0 set 1 lvm on'
-pvcreate /dev/sdb1
-vgextend rhel /dev/sdb1
-vgdisplay -v rhel
-lvextend -l +100%FREE /dev/mapper/rhel-root
-xfs_growfs /dev/mapper/rhel-root
+
+`parted -s /dev/sdb 'mklabel msdos mkpart primary xfs 0 -0 set 1 lvm on'`
+
+`pvcreate /dev/sdb1`
+
+`vgextend rhel /dev/sdb1`
+
+`vgdisplay -v rhel`
+
+`lvextend -l +100%FREE /dev/mapper/rhel-root`
+
+`xfs_growfs /dev/mapper/rhel-root`
 
 ■Swapサイズ変更
 1.関連付けられている論理ボリュームの swap 機能を無効にします。
