@@ -514,26 +514,42 @@ httpd-2.4.25.tar.bz2
 \######## httpd-2.4.25におけるバグ ########
 
 以下のエラーが表示される
+
 ===========================================================
+
 パッケージに含まれないファイルの検査中: /usr/lib/rpm/check-files /home/rpmuser/rpmbuild/BUILDROOT/httpd-2.4.25-1.x86_64
+
 エラー: インストール済み(ただしパッケージに含まれない)ファイルが見つかりました:
+
    /usr/lib64/httpd/modules/mod_proxy_hcheck.so
+
 ===========================================================
+
 上記のエラーは「mod_proxy_hcheck」が読み込めないため出てしまう
+
 mod_proxy_hcheckは追加されたLB機能のことらしい・・・
 
 【対処方法】
+
 1.SPECファイルを編集
+
 vi /home/rpmuser/rpmbuild/SPECS/httpd.spec
+
 以下の行を追記する
+
 %{_libdir}/httpd/modules/mod_proxy_hcheck.so
+
 「%{_libdir}/httpd/modules」で検索してそのあたりに追記
 
 2.リビルド実行
+
 SOURCESディレクトリにソースを置いておく
-cp /var/tmp/httpd-2.4.25.tar.bz2 /home/rpmuser/rpmbuild/SOURCES/
+
+`cp /var/tmp/httpd-2.4.25.tar.bz2 /home/rpmuser/rpmbuild/SOURCES/`
+
 specファイルからRPMを作成
-rpmbuild -bb --clean /home/rpmuser/rpmbuild/SPECS/httpd.spec
+
+`rpmbuild -bb --clean /home/rpmuser/rpmbuild/SPECS/httpd.spec`
 
 
 rhel6用RPM作成でインストールしたパッケージ群
@@ -552,28 +568,48 @@ yum install -y libxml2-devel
 
 
 作成したRPMからApacheインストール
+
 ## ●RHEL6
-yum install -y expat-devel
-yum install -y db4-devel
-rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
-rpm -Uvh apr-util-1.5.4-1.x86_64.rpm apr-util-devel-1.5.4-1.x86_64.rpm apr-util-ldap-1.5.4-1.x86_64.rpm
-rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
-rpm -Uvh lua-devel-5.1.4-4.1.el6.x86_64.rpm lua-5.1.4-4.1.el6.x86_64.rpm
-rpm -Uvh httpd-2.4.25-1.x86_64.rpm httpd-tools-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm
+
+`yum install -y expat-devel`
+
+`yum install -y db4-devel`
+
+`rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm`
+
+`rpm -Uvh apr-util-1.5.4-1.x86_64.rpm apr-util-devel-1.5.4-1.x86_64.rpm apr-util-ldap-1.5.4-1.x86_64.rpm`
+
+`rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm`
+
+`rpm -Uvh lua-devel-5.1.4-4.1.el6.x86_64.rpm lua-5.1.4-4.1.el6.x86_64.rpm`
+
+`rpm -Uvh httpd-2.4.25-1.x86_64.rpm httpd-tools-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm`
 
 ## ●RHEL7
-yum install -y mailcap
-yum install -y apr-util-devel
-rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
-rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
-rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm
-rpm -ivh httpd-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm
+
+`yum install -y mailcap`
+
+`yum install -y apr-util-devel`
+
+`rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm`
+
+`rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm`
+
+`rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm`
+
+`rpm -ivh httpd-2.4.25-1.x86_64.rpm httpd-devel-2.4.25-1.x86_64.rpm`
 
 ## ●CentOSでNICの名称変更
+
 /etc/default/grubを編集
+
 rd.lvm.lv=centos/root crashkernel=auto  vconsole.keymap=us rhgb quiet net.ifnames=0 biosdevname=0"
+
 上記を追記
-\# grub2-mkconfig -o /boot/grub2/grub.cfg
+
+以下のコマンドを実行
+
+`# grub2-mkconfig -o /boot/grub2/grub.cfg`
 
 ## ●CentOS7.Xにcrhomeをインストール
 リポジトリを追加
