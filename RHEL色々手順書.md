@@ -443,13 +443,14 @@ php_value date.timezone Asia/Tokyo
 `#passwd rpmuser`
 
 2.必要なパッケージをインストール
+
 `#yum install -y wget`
 
 `#yum install -y rpm-build`
 
 3.必要なsourceを集める
 
-wgetコマンドでダウンロード
+`#wgetコマンドでダウンロード`
 
 ※sourceの拡張しに注意
 
@@ -466,27 +467,48 @@ lua-devel-5.1.4-14.el7.x86_64.rpm
 httpd-2.4.25.tar.bz2
 
 4.sourceからRPMを作成する
-\# yum install -y libuuid-devel
-\# su - rpmuser
-\$ rpmbuild -tb --clean apr-1.5.2.tar.bz2
-\$ exit
-\# cd /home/rpmuser/rpmbuild/RPMS/x86_64/
-\# rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm
-\# yum install -y apr-util-devel
-\# yum install -y openssl-devel
-\# su - rpmuser
-\$ rpmbuild --rebuild --clean distcache-1.4.5-23.src.rpm
-\$ exit
-\# rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm
-\# yum install -y mailcap
-\# yum install -y libxml2-devel
-\# rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm
-\# su - rpmuser
-\$ rpmbuild -tb --clean httpd-2.4.9.tar.bz2
-\$ exit
-\# cd /home/rpmuser/rpmbuild/RPMS/x86_64
-\# rpm -ivh httpd-2.4.9-1.x86_64.rpm
-\# rpm -ivh httpd-devel-2.4.9-1.x86_64.rpm
+
+`# yum install -y libuuid-devel`
+
+`# su - rpmuser`
+
+`$ rpmbuild -tb --clean apr-1.5.2.tar.bz2`
+
+`$ exit`
+
+`# cd /home/rpmuser/rpmbuild/RPMS/x86_64/`
+
+`# rpm -Uvh apr-1.5.2-1.x86_64.rpm apr-devel-1.5.2-1.x86_64.rpm`
+
+`# yum install -y apr-util-devel`
+
+`# yum install -y openssl-devel`
+
+`# su - rpmuser`
+
+`$ rpmbuild --rebuild --clean distcache-1.4.5-23.src.rpm`
+
+`$ exit`
+
+`# rpm -Uvh distcache-1.4.5-23.x86_64.rpm distcache-devel-1.4.5-23.x86_64.rpm`
+
+`# yum install -y mailcap`
+
+`# yum install -y libxml2-devel`
+
+`# rpm -ivh lua-devel-5.1.4-14.el7.x86_64.rpm`
+
+`# su - rpmuser`
+
+`$ rpmbuild -tb --clean httpd-2.4.9.tar.bz2`
+
+`$ exit`
+
+`# cd /home/rpmuser/rpmbuild/RPMS/x86_64`
+
+`# rpm -ivh httpd-2.4.9-1.x86_64.rpm`
+
+`# rpm -ivh httpd-devel-2.4.9-1.x86_64.rpm`
 
 
 \######## httpd-2.4.25におけるバグ ########
