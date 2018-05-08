@@ -437,21 +437,32 @@ php_value date.timezone Asia/Tokyo
 ## ●sourceからRPMを作成
 ========================================================
 1.rpm作成用ユーザを作成する
-useradd rpmuser
-passwd rpmuser
+
+`#useradd rpmuser`
+
+`#passwd rpmuser`
 
 2.必要なパッケージをインストール
-yum install -y wget
-yum install -y rpm-build
+`#yum install -y wget`
+
+`#yum install -y rpm-build`
 
 3.必要なsourceを集める
+
 wgetコマンドでダウンロード
+
 ※sourceの拡張しに注意
+
 「.tar.gz」ではなく「.tar.bz2」をダウンロードする
+
 apr-1.5.2.tar.bz2
+
 apr-util-1.5.4.tar.bz2
+
 distcache-1.4.5-23.src.rpm
+
 lua-devel-5.1.4-14.el7.x86_64.rpm
+
 httpd-2.4.25.tar.bz2
 
 4.sourceからRPMを作成する
