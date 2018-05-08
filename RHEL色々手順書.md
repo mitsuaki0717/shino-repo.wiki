@@ -553,18 +553,30 @@ specファイルからRPMを作成
 
 
 rhel6用RPM作成でインストールしたパッケージ群
-yum install -y openssl-devel
-yum install -y openldap-devel
-yum install -y nss-devel
-yum install -y sqlite-devel
-yum install -y mysql-devel
-yum install -y postgresql-devel
-yum install -y expat-devel
-yum install -y libuuid-devel
-yum install -y db4-devel
-yum install -y mailcap
-yum install -y pcre-devel
-yum install -y libxml2-devel
+
+`yum install -y openssl-devel`
+
+`yum install -y openldap-devel`
+
+`yum install -y nss-devel`
+
+`yum install -y sqlite-devel`
+
+`yum install -y mysql-devel`
+
+`yum install -y postgresql-devel`
+
+`yum install -y expat-devel`
+
+`yum install -y libuuid-devel`
+
+`yum install -y db4-devel`
+
+`yum install -y mailcap`
+
+`yum install -y pcre-devel`
+
+`yum install -y libxml2-devel`
 
 
 作成したRPMからApacheインストール
