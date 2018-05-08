@@ -147,48 +147,72 @@ Terminal=0
 `(parted)`
 
 ★/dev/sdb1をボリュームグループ(vg_rhel6test)に追加する
-pvcreate /dev/sdb1
+
+`#pvcreate /dev/sdb1`
+
   Physical volume "/dev/sdb1" successfully created
 
-vgextend vg_rhel6test /dev/sdb1
+`#vgextend vg_rhel6test /dev/sdb1`
+
   Volume group "vg_rhel6test" successfully extended
 
 
-vgdisplay -v vg_rhel6test
+`#vgdisplay -v vg_rhel6test`
 
 ★既存パーティションを拡張する場合
+
 ・未割当の領域すべてをLVMに割り当てる
+
 　ここで指定するのは論理ボリュームのパスを指定
-lvextend -l +100%FREE /dev/vg_rhel6test/LogVol01
+
+`#lvextend -l +100%FREE /dev/vg_rhel6test/LogVol01`
+
   Size of logical volume vg_rhel6test/LogVol00 changed from 4.00 GiB (1024 extents) to 14.00 GiB (3583 extents).
+
   Logical volume LogVol00 successfully resized
   
 ・以下のコマンドでファイルシステムを拡張
-resize2fs /dev/vg_rhel6test/LogVol01
+
+`#resize2fs /dev/vg_rhel6test/LogVol01`
 
 ★新規パーティションを作成する場合
+
 ※lvcreate -L 10G -n /dev/mapper/rhel-vol01 rhel
+
 ↓こっちが合ってる
+
 ※lvcreate -n /dev/vg_devidendb02/LogVol02 -l 100%FREE vg_devidendb02
 
-mkfs.ext4 /dev/vg_devidendb02/LogVol02
+`#mkfs.ext4 /dev/vg_devidendb02/LogVol02`
+
 ★ファイルシステム作成
-mkfs.ext4 /dev/vg_rhel6vcs1/LogVol02
+
+`#mkfs.ext4 /dev/vg_rhel6vcs1/LogVol02`
 
 ★RHEL7はコマンド変わってる(ファイルシステムがxfs・・・)
-xfs_growfs /dev/mapper/rhel-root
+
+`#xfs_growfs /dev/mapper/rhel-root`
 
 LVM縮小(サイズは変更後のサイズを指定。減らすサイズじゃないよ！)
-lvreduce -L 4G /dev/vg_rhel6test/LogVol00
+
+`#lvreduce -L 4G /dev/vg_rhel6test/LogVol00`
 
 ★論理ボリュームを削除
+
 論理ボリューム名を確認
+
 lvdisplay
+
 削除対象のボリュームがマウントされていないことを確認する
+
 df -h
+
 論理ボリュームの非アクティブ化
+
 lvchange -an /dev/VolGroup/LogVol03
+
 論理ボリューム削除
+
 lvremove /dev/VolGroup/LogVol03
 
 RHEL7ファイルシステム拡張(テンプレートからのデプロイ時)
