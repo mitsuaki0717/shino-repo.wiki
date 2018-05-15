@@ -1,2 +1,2 @@
 ## EC2インスタンス
-Linuxへvolumeの追加手順
+1. Linuxへvolumeの追加手順
