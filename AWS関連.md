@@ -50,4 +50,7 @@
 
 ## Lambda
 ### 2. ルートボリュームの拡張
+
 https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Start
+
+https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Stop
