@@ -49,8 +49,9 @@
     `sudo df -h`
 
 ## Lambda
-### 2. ルートボリュームの拡張
+### 1. Lambdaを使ってEC2インスタンスの起動と停止
 
+Pythonでのコードは以下のリンクを参照
 https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Start
 
 https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Stop
