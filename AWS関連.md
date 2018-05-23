@@ -51,8 +51,22 @@
 ## Lambda
 ### 1. Lambdaを使ってEC2インスタンスの起動と停止
 
+Lambda関数を作成し以下のPythonにて起動と停止が可能
+
 Pythonでのコードは以下のリンクを参照
 
 https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Start
 
 https://github.com/mitsuaki0717/shino-repo/blob/master/EC2-Stop
+
+スケジュールはCloudWatchにて実行する
+
+CloudWatchにてルールを作成しLambdaのトリガーに設定する。
+
+cronの設定方法は以下
+
+「分 時 日 月 曜日 年」の順で記載
+
+時間はUTC標準時間となる為9時間引いた時間を記載する。
+
+30 0 ? * MON-FRI *
