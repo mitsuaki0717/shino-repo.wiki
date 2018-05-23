@@ -70,3 +70,7 @@ cronの設定方法は以下
 時間はUTC標準時間となる為9時間引いた時間を記載する。
 
 30 0 ? * MON-FRI *
+
+詳細は以下のURLを確認
+
+https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents.html
