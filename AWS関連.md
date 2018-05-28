@@ -6,19 +6,19 @@
 
   1-2. 以下のコマンドにてファイルシステムを作成
 
-    `sudo mkfs -t ext4 /dev/xvdf`
+`$ sudo mkfs -t ext4 /dev/xvdf`
 
   1-3. 以下のコマンドにてマウントポイントを作成
 
-    `sudo mkdir /data`
+`$ sudo mkdir /data`
 
   1-4. 以下のコマンドにてボリュームをマウント
 
-    `sudo mount /dev/xvdf /data`
+`$ sudo mount /dev/xvdf /data`
 
   1-5. 自動マウント設定
 
-    `sudo vi /etc/fstab`
+`$ sudo vi /etc/fstab`
 
 　　以下を追記
 
@@ -34,19 +34,19 @@
 
   2-4. 以下のコマンドにてディスクが拡張されていることを確認
 
-    `sudo fdisk -l`
+`$ sudo fdisk -l`
 
-    `sudo df -h`
+`$ sudo df -h`
 
   2-5. 以下のコマンドにてパーティションを拡張
 
-    `sudo growpart /dev/xvda 1`
+`$ sudo growpart /dev/xvda 1`
 
   2-6. 以下のコマンドにてファイルシステムを拡張
 
-    `sudo resize2fs /dev/xvda1`
+`$ sudo resize2fs /dev/xvda1`
 
-    `sudo df -h`
+`$ sudo df -h`
 
 ## Lambda
 ### 1. Lambdaを使ってEC2インスタンスの起動と停止
