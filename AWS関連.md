@@ -87,7 +87,9 @@ https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents
 
   [ロードバランサの作成]>[Application Load Balancer]>[作成]
 
-![](https://user-images.githubusercontent.com/24668632/40639663-0968b85e-634d-11e8-822b-129034cda96a.png)
+  以下の赤枠を設定し
+
+![](https://user-images.githubusercontent.com/24668632/40639807-e185af94-634d-11e8-8b9f-28cb134dea5f.png)
 
 ### Auto Scaling
 
