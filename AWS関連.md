@@ -87,9 +87,16 @@ https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents
 
   [ロードバランサの作成]>[Application Load Balancer]>[作成]
 
-  以下の赤枠を設定し
+  以下の赤枠を設定し[次の手順:セキュリティ設定の構成]をクリック
+
+  ※サブネットは最低2つ選択すること
 
 ![](https://user-images.githubusercontent.com/24668632/40639807-e185af94-634d-11e8-8b9f-28cb134dea5f.png)
 
 ### Auto Scaling
 
+### Route53
+
+  以下のURLを参考にドメインの取得と証明書の発行
+
+https://qiita.com/sk565/items/2da1fc0c5fc676f54994
