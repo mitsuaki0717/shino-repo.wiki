@@ -76,11 +76,18 @@ cronの設定方法は以下
 https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents.html
 
 ## ELB
-### ターゲットグループの作成
 
-  1-1. 
+  1-1. ターゲットグループの作成
+
+  以下の赤枠を設定し保存
 
 ![](https://user-images.githubusercontent.com/24668632/40639237-db4e04c6-634a-11e8-83df-791194d91572.png)
+
+  2-1. ELBの作成
+
+  [ロードバランサの作成]>[Application Load Balancer]>[作成]
+
+![](https://user-images.githubusercontent.com/24668632/40639663-0968b85e-634d-11e8-822b-129034cda96a.png)
 
 ### Auto Scaling
 
