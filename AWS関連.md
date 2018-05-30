@@ -103,19 +103,19 @@ https://qiita.com/sk565/items/2da1fc0c5fc676f54994
 
 ### 自己証明書作成
 
-`sudo yum list installed | grep httpd`
+`$ sudo yum list installed | grep httpd`
 
-`sudo yum list available | grep ssl`
+`$ sudo yum list available | grep ssl`
 
-`sudo yum install mod_ssl.x86_64 openssl`
+`$ sudo yum install mod_ssl.x86_64 openssl`
 
-`ls -l /etc/httpd/modules/ | grep ssl`
+`$ ls -l /etc/httpd/modules/ | grep ssl`
 
-`cat /etc/httpd/conf.modules.d/00-ssl.conf`
+`$ cat /etc/httpd/conf.modules.d/00-ssl.conf`
 
-`sudo openssl genrsa -out ca.key 2048`
+`$ sudo openssl genrsa -out ca.key 2048`
 
-`sudo openssl req -new -key ca.key -out ca.csr`
+`$ sudo openssl req -new -key ca.key -out ca.csr`
 
 Country Name (2 letter code) [XX]:JP
 
@@ -139,17 +139,17 @@ A challenge password []:
 
 An optional company name []:
 
-`sudo openssl x509 -req -days 365 -in ca.csr -signkey ca.key -out ca.crt`
+`$ sudo openssl x509 -req -days 365 -in ca.csr -signkey ca.key -out ca.crt`
 
-`sudo cp -p ca.crt /etc/pki/tls/certs/`
+`$ sudo cp -p ca.crt /etc/pki/tls/certs/`
 
-`sudo cp -p ca.key /etc/pki/tls/private/`
+`$ sudo cp -p ca.key /etc/pki/tls/private/`
 
-`sudo cp -p ca.csr /etc/pki/tls/private/`
+`$ sudo cp -p ca.csr /etc/pki/tls/private/`
 
-`sudo restorecon -RvF /etc/pki/`
+`$ sudo restorecon -RvF /etc/pki/`
 
-`sudo vi /etc/httpd/conf.d/ssl.conf`
+`$ sudo vi /etc/httpd/conf.d/ssl.conf`
 
 Listen 443
 
@@ -173,7 +173,7 @@ Listen 443
 
 </VirtualHost>
 
-`sudo vi /etc/httpd/conf.modules.d/00-rewrite.conf`
+`$ sudo vi /etc/httpd/conf.modules.d/00-rewrite.conf`
 
 <IfModule mod_rewrite.c>
 
@@ -192,9 +192,9 @@ Listen 443
 </IfModule>
 
 
-`sudo service httpd configtest`
+`$ sudo service httpd configtest`
 
-`sudo systemctl restart httpd`
+`$ sudo systemctl restart httpd`
 
-`sudo systemctl enavle httpd`
+`$ sudo systemctl enavle httpd`
 
