@@ -93,6 +93,16 @@ https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents
 
 ![](https://user-images.githubusercontent.com/24668632/40639807-e185af94-634d-11e8-8b9f-28cb134dea5f.png)
 
+証明書を登録する場合
+
+以下の項目を入力する
+
+ACMに登録済みの場合、[ACM から証明書を選択する (推奨)]を選択
+
+自己証明書を登録する場合、[IAM に証明書をアップロードする]を選択
+
+![](https://user-images.githubusercontent.com/24668632/40693437-574b2840-63f2-11e8-93e1-98ef426b4f9f.png)
+
 ### Auto Scaling
 
 ### Route53
