@@ -103,67 +103,98 @@ https://qiita.com/sk565/items/2da1fc0c5fc676f54994
 
 ### 自己証明書作成
 
-sudo yum list installed | grep httpd
-sudo yum list available | grep ssl
-sudo yum install mod_ssl.x86_64 openssl
-ls -l /etc/httpd/modules/ | grep ssl
-cat /etc/httpd/conf.modules.d/00-ssl.conf
+`sudo yum list installed | grep httpd`
 
-sudo openssl genrsa -out ca.key 2048
-sudo openssl req -new -key ca.key -out ca.csr
+`sudo yum list available | grep ssl`
+
+`sudo yum install mod_ssl.x86_64 openssl`
+
+`ls -l /etc/httpd/modules/ | grep ssl`
+
+`cat /etc/httpd/conf.modules.d/00-ssl.conf`
+
+`sudo openssl genrsa -out ca.key 2048`
+
+`sudo openssl req -new -key ca.key -out ca.csr`
 
 Country Name (2 letter code) [XX]:JP
+
 State or Province Name (full name) []:Tokyo
+
 Locality Name (eg, city) [Default City]:Nakano-ku
+
 Organization Name (eg, company) [Default Company Ltd]:shinohara
+
 Organizational Unit Name (eg, section) []:
+
 Common Name (eg, your name or your server's hostname) []:compute.amazonaws.com
+
 Email Address []:localhost@test.com
 
 Please enter the following 'extra' attributes
+
 to be sent with your certificate request
+
 A challenge password []:
+
 An optional company name []:
 
-sudo openssl x509 -req -days 365 -in ca.csr -signkey ca.key -out ca.crt
+`sudo openssl x509 -req -days 365 -in ca.csr -signkey ca.key -out ca.crt`
 
-sudo cp -p ca.crt /etc/pki/tls/certs/
-sudo cp -p ca.key /etc/pki/tls/private/
-sudo cp -p ca.csr /etc/pki/tls/private/
+`sudo cp -p ca.crt /etc/pki/tls/certs/`
 
-sudo restorecon -RvF /etc/pki/
+`sudo cp -p ca.key /etc/pki/tls/private/`
 
-sudo vi /etc/httpd/conf.d/ssl.conf
+`sudo cp -p ca.csr /etc/pki/tls/private/`
+
+`sudo restorecon -RvF /etc/pki/`
+
+`sudo vi /etc/httpd/conf.d/ssl.conf`
 
 Listen 443
+
 <VirtualHost *:443>
+
     SSLEngine on
+
     SSLCertificateFile /etc/pki/tls/certs/ca.crt
+
     SSLCertificateKeyFile /etc/pki/tls/private/ca.key
+
     <Directory /home/vagrant/www/public>
+
         AllowOverride All
+
     </Directory>
+
     DocumentRoot /var/www/html
+
     ServerName www.myserver.test
+
 </VirtualHost>
 
-
-
-sudo vi /etc/httpd/conf.modules.d/00-rewrite.conf
+`sudo vi /etc/httpd/conf.modules.d/00-rewrite.conf`
 
 <IfModule mod_rewrite.c>
+
   RewriteEngine On
 
   RewriteCond %{HTTPS} off
+
   RewriteCond %{HTTP_HOST} www.myserver.test
+
   RewriteCond %{REQUEST_URI} ^/redmine/.*$ [OR]
+
   RewriteCond %{REQUEST_URI} ^/jenkins/.*$
+
   RewriteRule ^.*$ https://%{HTTP_HOST}%{REQUEST_URI} [R,L]
 
 </IfModule>
 
 
-sudo service httpd configtest
-sudo systemctl restart httpd
-sudo systemctl enavle httpd
+`sudo service httpd configtest`
+
+`sudo systemctl restart httpd`
+
+`sudo systemctl enavle httpd`
 
