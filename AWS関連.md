@@ -105,7 +105,7 @@ ACMに登録済みの場合、[ACM から証明書を選択する (推奨)]を�
 
 ### Auto Scaling
 
-    1-1. 起動設定の作成
+  1-1. 起動設定の作成
 
 [EC2]>[AUTO ACALING]>[起動設定]をクリック
 
@@ -116,7 +116,10 @@ ACMに登録済みの場合、[ACM から証明書を選択する (推奨)]を�
 ![](https://user-images.githubusercontent.com/24668632/40829649-09edf5b8-65bf-11e8-83c7-21b9dd7fb49a.png)
 ![](https://user-images.githubusercontent.com/24668632/40829888-d0d7d752-65bf-11e8-9beb-a15a35e33ff2.png)
 ![](https://user-images.githubusercontent.com/24668632/40830060-445a7c98-65c0-11e8-9e46-8dcf793656bd.png)
-    1-2. AutoScalingグループの作成
+
+  1-2. AutoScalingグループの作成
+
+![](https://user-images.githubusercontent.com/24668632/40830596-cd8b41cc-65c1-11e8-8a59-09a8c8483e1b.png)
 
 ### Route53
 
