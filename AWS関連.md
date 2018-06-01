@@ -120,6 +120,8 @@ ACMに登録済みの場合、[ACM から証明書を選択する (推奨)]を�
   1-2. AutoScalingグループの作成
 
 ![](https://user-images.githubusercontent.com/24668632/40830596-cd8b41cc-65c1-11e8-8a59-09a8c8483e1b.png)
+
+ライフサイクルフックの作成
 ![](https://user-images.githubusercontent.com/24668632/40831087-0264e1c2-65c3-11e8-93b9-cae191b6dc66.png)
 
 ### Route53
