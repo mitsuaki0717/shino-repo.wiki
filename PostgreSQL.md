@@ -15,6 +15,7 @@ Install for CentOS7
 インストール後バージョンを確認
 
 `# psql --version
+
 psql (PostgreSQL) 9.6.9`
 
 インストール後初期化を実施
