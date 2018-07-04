@@ -10,6 +10,26 @@ Install for CentOS7
 
 `# yum install -y https://yum.postgresql.org/9.6/redhat/rhel-7-x86_64/pgdg-redhat96-9.6-3.noarch.rpm`
 
+`# yum install -y postgresql96-server postgresql96-contrib`
+
+インストール後バージョンを確認
+
+`# psql --version
+
+psql (PostgreSQL) 9.6.9`
+
+インストール後初期化を実施
+
+`/usr/pgsql-9.6/bin/postgresql96-setup initdb`
+
+PostgreSQLを起動
+
+`systemctl start postgresql-9.6.service`
+
+postgres(adminユーザ)のパスワード設定
+
+`# passwd postgres`
+
 スキーマの一覧を表示
 
 `\dn`
