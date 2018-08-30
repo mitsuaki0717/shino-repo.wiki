@@ -75,6 +75,58 @@ cronの設定方法は以下
 
 https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/events/ScheduledEvents.html
 
+## Swap領域の作成
+
+ファイルベースでのSwap作成
+1.対象ホストにログイン
+
+2.状況を確認
+
+swapがないことを確認
+
+`free`
+
+`cat /proc/swaps`
+
+`df -h`
+
+ファイルシステムの空き状況を確認
+
+3.swapファイルを作成
+
+2GBの空ファイルを作成
+
+`sudo dd if=/dev/zero of=/SWAPFILE bs=512 count=4194304`
+
+4.ファイルのパーミッションを変更
+
+`sudo chmod 600 /SWAPFILE`
+
+`sudo ls -lh /SWAPFILE`
+
+5.からファイルをswapファイルとして初期化
+
+`sudo mkswap /SWAPFILE`
+
+`sudo file /SWAPFILE`
+
+6.swap領域の有効化
+
+`sudo swapon /SWAPFILE`
+
+`free`
+
+`cat /proc/swaps`
+
+7.swap領域のマウント設定
+
+`sudo vi /etc/fstab`
+
+
+以下の行を追記
+
+`/SWAPFILE                                       swap    swap    defaults        0       0`
+
 ## ELB
 
   1-1. ターゲットグループの作成
